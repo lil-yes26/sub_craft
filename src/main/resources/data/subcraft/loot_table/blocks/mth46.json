@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "subcraft:mth46",
+					"conditions": [
+						{
+							"condition": "minecraft:block_state_property",
+							"block": "subcraft:mth46",
+							"properties": {
+								"part": "main"
+							}
+						}
+					]
+				}
+			],
+			"conditions": [
+				{
+					"condition": "minecraft:survives_explosion"
+				}
+			]
+		}
+	]
+}

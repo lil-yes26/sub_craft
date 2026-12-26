@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "subcraft:mhb_4818",
+					"conditions": [
+						{
+							"condition": "minecraft:block_state_property",
+							"block": "subcraft:mhb_4818",
+							"properties": {
+								"half": "lower"
+							}
+						}
+					]
+				}
+			],
+			"conditions": [
+				{
+					"condition": "minecraft:survives_explosion"
+				}
+			]
+		}
+	]
+}

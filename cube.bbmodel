@@ -1,0 +1,35 @@
+{
+  "meta": {"format_version": "4.10", "model_format": "java_block", "box_uv": false},
+  "name": "cube",
+  "parent": "",
+  "ambientocclusion": true,
+  "front_gui_light": false,
+  "visible_box": [1, 1, 0],
+  "variable_placeholders": "",
+  "resolution": {"width": 16, "height": 16},
+  "elements": [
+    {
+      "name": "cube",
+      "type": "cube",
+      "uuid": "6f1c2a34-8b5d-4e7f-9a01-2b3c4d5e6f70",
+      "box_uv": false,
+      "rescale": false,
+      "locked": false,
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "autouv": 0,
+      "color": 0,
+      "origin": [8, 8, 8],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "cullface": "north"},
+        "east": {"uv": [0, 0, 16, 16], "cullface": "east"},
+        "south": {"uv": [0, 0, 16, 16], "cullface": "south"},
+        "west": {"uv": [0, 0, 16, 16], "cullface": "west"},
+        "up": {"uv": [0, 0, 16, 16], "cullface": "up"},
+        "down": {"uv": [0, 0, 16, 16], "cullface": "down"}
+      }
+    }
+  ],
+  "outliner": ["6f1c2a34-8b5d-4e7f-9a01-2b3c4d5e6f70"],
+  "textures": []
+}

@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "subcraft",
+	"version": "${version}",
+	"name": "subcraft",
+	"description": "Sound systems de free party : montez votre mur de son dans un monde où l'Archonte du Silence a interdit la musique.",
+	"authors": [
+		"sbcr"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/subcraft/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"fr.sbcr.Subcraft"
+		],
+		"client": [
+			"fr.sbcr.client.SubcraftClient"
+		]
+	},
+	"mixins": [
+		"subcraft.mixins.json",
+		{
+			"config": "subcraft.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

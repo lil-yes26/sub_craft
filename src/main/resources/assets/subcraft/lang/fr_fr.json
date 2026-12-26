@@ -1,0 +1,18 @@
+{
+	"itemGroup.subcraft": "Subcraft",
+	"block.subcraft.mhb_4818": "Caisson MHB-4818",
+	"block.subcraft.mth46": "Caisson MTH-46",
+	"block.subcraft.hd15": "Kick HD15",
+	"block.subcraft.hd215": "Kick HD215",
+	"block.subcraft.mt130": "Tête MT-130",
+	"block.subcraft.t3v": "Tête T3V",
+	"key.categories.subcraft": "Subcraft",
+	"key.subcraft.roll": "Coucher / retourner l'enceinte (Maj : pivoter)",
+	"key.subcraft.left": "Pousser l'enceinte à gauche (Maj : l'orienter)",
+	"key.subcraft.right": "Pousser l'enceinte à droite (Maj : l'orienter)",
+	"key.subcraft.up": "Monter l'enceinte (Maj : reculer)",
+	"key.subcraft.down": "Descendre l'enceinte (Maj : rapprocher)",
+	"message.subcraft.no_room": "Pas la place",
+	"tooltip.subcraft.roll": "%s : coucher avant de poser",
+	"tooltip.subcraft.shift": "Une fois posée : %s %s %s %s pour la décaler"
+}

@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "subcraft:hd215",
+					"conditions": [
+						{
+							"condition": "minecraft:block_state_property",
+							"block": "subcraft:hd215",
+							"properties": {
+								"half": "lower"
+							}
+						}
+					]
+				}
+			],
+			"conditions": [
+				{
+					"condition": "minecraft:survives_explosion"
+				}
+			]
+		}
+	]
+}

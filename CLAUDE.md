@@ -1,0 +1,66 @@
+# Subcraft
+
+Mod Minecraft 1.21.1 (Fabric) : des sound systems de free party dans un monde où l'Archonte du Silence et sa milice
+interdisent la musique. Style visuel : matos usé, rouillé, bricolé, avec une touche de fantastique (cristaux de résonance).
+
+La feuille de route est dans [PROGRESS.md](PROGRESS.md). Ne commencer une étape que si on le demande.
+
+## Commandes
+
+Gradle exige **Java 25** (Loom 1.20) ; le code est compilé pour **Java 21** (`options.release = 21` dans `build.gradle`,
+à ne pas changer).
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
+.\gradlew.bat build       # jar dans build/libs/
+.\gradlew.bat runClient   # lance le jeu, dossier run/
+```
+
+« Dependency requires at least JVM runtime version 25 » veut dire que `JAVA_HOME` pointe sur un Java plus ancien.
+`run/saves/` contient les mondes du joueur : ne jamais y toucher. Pour un essai automatique, utiliser un autre dossier avec
+`--args="--gameDir <dossier>"`.
+
+## Architecture
+
+Sources séparées : `src/main` (commun, serveur compris) et `src/client` (rendu, touches). Mappings officiels Mojang.
+
+| Fichier | Rôle |
+|---|---|
+| `Subcraft` | point d'entrée, `Subcraft.id(chemin)` |
+| `block/ModBlocks` | caissons, type de block entity, onglet créatif |
+| `block/SpeakerBlock` | caisson d'une case, états `facing` et `roll` |
+| `block/DoubleSpeakerBlock`, `TallSpeakerBlock`, `WideSpeakerBlock` | caissons de deux cases (`half` ou `part`) |
+| `block/SpeakerGeometry` | boîte, cases et matrice d'un caisson, partagées par les collisions et le rendu |
+| `block/SpeakerPlacement` | visée, aimantation, recherche de cases, pose, déplacement |
+| `block/SpeakerBlockEntity` | décalage fin et angle, sur chaque partie |
+| `block/SpeakerItem` | pose par le joueur ; `block/SpeakerPayload` : touches envoyées au serveur |
+| `client/SpeakerModel` | dessine le modèle depuis la partie principale, tourné et décalé |
+| `client/SpeakerPicking`, `SpeakerPreview`, `SpeakerControls` | visée hors de la case, fantôme, touches |
+| `client/mixin/BlockElementDeserializerMixin` | autorise n'importe quel angle dans les modèles JSON |
+
+## Fonctionnement de la pose
+
+1. `SpeakerPlacement.aim` calcule des positions voulues (`Pose`, en pixels dans le repère du mur) : grille, bords, joints.
+2. `find` refuse les chevauchements puis cherche des cases libres ; le reste devient un `Offset` en pixels.
+3. `put` pose les deux parties et leur donne le même `Offset`.
+
+Le fantôme, le client et le serveur font exactement le même calcul. `half=lower` / `part=main` est la partie principale :
+elle porte le modèle et c'est la seule qui donne l'objet.
+
+## Conventions
+
+- Tabulations, commentaires en français, un `register(...)` par classe `Mod*`, puis un `init()` qui charge la classe.
+- Imports : java, bibliothèques, Fabric, Minecraft, puis `fr.sbcr`.
+- Assets et data en JSON écrits à la main (pas de datagen), tabulations. Tout texte existe dans `fr_fr.json` et `en_us.json`.
+- Un `<id>.bbmodel` à la racine par modèle 3D.
+- Ne jamais renommer un identifiant existant (`mth46` et `mt130` n'ont pas de tiret bas, c'est voulu).
+
+## Pièges
+
+- 1.21.1 : dossiers de data au singulier (`recipe`, `loot_table`, `advancement`, `tags/item`) ; pas de `assets/*/items/`.
+- Les blockstates des caissons n'ont qu'une variante `""` : la rotation est faite par `SpeakerModel`, pas par le JSON.
+- `models/item/mhb_4818.json` contient le modèle complet du MHB ; les autres modèles d'objet pointent sur `models/block`.
+- La forme d'un caisson dépend de son block entity : garder `dynamicShape()` et ne pas la demander pour la lumière.
+- Un caisson ne dépasse jamais de plus d'un bloc de ses cases, sinon le jeu ne verrait plus la collision.
+- L'angle en éventail est seulement visuel. Un caisson décalé se laisse traverser à de rares coins.
+- `ExampleMixin` et `ExampleClientMixin` viennent du modèle Fabric et ne font rien.

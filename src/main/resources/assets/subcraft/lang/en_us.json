@@ -1,0 +1,18 @@
+{
+	"itemGroup.subcraft": "Subcraft",
+	"block.subcraft.mhb_4818": "MHB-4818 Subwoofer",
+	"block.subcraft.mth46": "MTH-46 Subwoofer",
+	"block.subcraft.hd15": "HD15 Kick Bin",
+	"block.subcraft.hd215": "HD215 Kick Bin",
+	"block.subcraft.mt130": "MT-130 Top",
+	"block.subcraft.t3v": "T3V Top",
+	"key.categories.subcraft": "Subcraft",
+	"key.subcraft.roll": "Lay speaker down / turn it (Shift: pivot)",
+	"key.subcraft.left": "Push speaker left (Shift: angle)",
+	"key.subcraft.right": "Push speaker right (Shift: angle)",
+	"key.subcraft.up": "Raise speaker (Shift: push back)",
+	"key.subcraft.down": "Lower speaker (Shift: pull closer)",
+	"message.subcraft.no_room": "No room",
+	"tooltip.subcraft.roll": "%s: lay down before placing",
+	"tooltip.subcraft.shift": "Once placed: %s %s %s %s to shift it"
+}

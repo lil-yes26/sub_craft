@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "subcraft:t3v",
+					"conditions": [
+						{
+							"condition": "minecraft:block_state_property",
+							"block": "subcraft:t3v",
+							"properties": {
+								"half": "lower"
+							}
+						}
+					]
+				}
+			],
+			"conditions": [
+				{
+					"condition": "minecraft:survives_explosion"
+				}
+			]
+		}
+	]
+}
