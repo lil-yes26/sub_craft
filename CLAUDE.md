@@ -14,6 +14,8 @@ Gradle exige **Java 25** (Loom 1.20) ; le code est compilé pour **Java 21** (`o
 $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
 .\gradlew.bat build       # jar dans build/libs/
 .\gradlew.bat runClient   # lance le jeu, dossier run/
+.\gradlew.bat buildMusic  # music/bank.json + morceaux -> src/generated/resources (demande ffmpeg)
+.\gradlew.bat checkMusic  # mesure le résultat
 ```
 
 « Dependency requires at least JVM runtime version 25 » veut dire que `JAVA_HOME` pointe sur un Java plus ancien.

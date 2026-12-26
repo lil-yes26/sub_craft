@@ -48,6 +48,21 @@ Une étape ne commence que si on la demande.
 - [x] Recettes : 13 à l'établi, 2 cuissons, déblocage dans le livre
 - [x] Vérification en jeu (partie solo ; serveur dédié non essayé)
 
+## Détail de l'étape 2 (en cours)
+
+- [x] `buildMusic` et `checkMusic` : banque `music/bank.json`, crossover, OGG, 4 exemples composés (`tools/`)
+- [x] Lancements « Second client » (`run2/`) et serveur (`run-server/`) déclarés dans `build.gradle`, pas encore essayés
+- [ ] Activer `src/generated/resources` dans `build.gradle` (ligne en commentaire) avec le registre `subcraft:track`
+- [ ] Vinyle unique avec composant `subcraft:track`, 4 motifs, infobulle, « Vinyle rayé », coffres, `/subcraft vinyl`
+- [ ] Platine : modèle Blockbench, vinyle qui tourne, interface, recette, loot
+- [ ] Caissons audibles : registre par monde, 16 blocs, une source par voie
+- [ ] Synchronisation sur horloge réelle, pause de la musique du jeu, libération de la mémoire
+- [ ] Vérifier que le décodeur OGG du jeu donne le même nombre d'échantillons que `build/music/<id>/info.json`
+- [ ] Tests client et serveur dédié, `docs/musique.md`
+
+Repéré dans le moteur de son 1.21.1 : une source est supprimée quand sa catégorie passe à 0 (il faut la relancer), et les
+sons chargés en mémoire ne sont jamais libérés par le jeu.
+
 ## Notes pour la suite
 
 - `resonance_crystal` et `blank_vinyl` n'ont pas encore d'usage : étapes 9 et 2.

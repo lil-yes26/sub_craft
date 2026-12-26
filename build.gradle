@@ -20,6 +20,34 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
+
+	runs {
+		// Second joueur pour essayer le multijoueur sur la même machine : voir docs/musique.md.
+		client2 {
+			client()
+			configName = "Second client"
+			source sourceSets.client
+			runDir "run2"
+			programArgs "--username", "Teufeur2"
+		}
+
+		server {
+			runDir "run-server"
+		}
+	}
+}
+
+sourceSets {
+	// Préparation de la musique ; rien de ce dossier ne va dans le jar.
+	tools {
+		java.srcDirs = ["tools"]
+		resources.srcDirs = []
+	}
+
+	main {
+		// Rempli par buildMusic. À activer quand l'objet subcraft:vinyl et le registre des morceaux existeront :
+		// resources.srcDir "src/generated/resources"
+	}
 }
 
 dependencies {
@@ -30,6 +58,9 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Déjà utilisé par Minecraft ; ici seulement pour les outils de musique.
+	toolsImplementation "com.google.code.gson:gson:2.10.1"
 }
 
 processResources {
@@ -41,8 +72,29 @@ processResources {
 	}
 }
 
+tasks.register("buildMusic", JavaExec) {
+	group = "subcraft"
+	description = "Transforme music/bank.json et les morceaux de music/ en vinyles."
+	classpath = sourceSets.tools.runtimeClasspath
+	mainClass = "BuildMusic"
+	args projectDir.absolutePath
+}
+
+tasks.register("checkMusic", JavaExec) {
+	group = "subcraft"
+	description = "Mesure les vinyles : mono, durées, saturation, filtrage."
+	classpath = sourceSets.tools.runtimeClasspath
+	mainClass = "BuildMusic"
+	args projectDir.absolutePath, "check"
+}
+
+tasks.withType(JavaExec).matching { it.name in ["buildMusic", "checkMusic"] }.configureEach {
+	jvmArgs "-Xmx2G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"
+}
+
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 21
+	it.options.encoding = "UTF-8"
 }
 
 java {

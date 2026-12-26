@@ -38,3 +38,11 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+run2/
+run-server/
+
+# musique : seuls les réglages sont suivis, le reste se refait avec buildMusic
+
+/music/*
+!/music/bank.json
+/src/generated/

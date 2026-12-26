@@ -1,0 +1,88 @@
+{
+  "reglages": {
+    "coupure_basse_kick": 90,
+    "coupure_kick_tete": 300,
+    "volume_lufs": -14,
+    "fondu": 0.25
+  },
+  "vinyles": [
+    {
+      "id": "tribe",
+      "exemple": "tribe",
+      "titre": "Tribu de la carrière",
+      "artiste": "Subcraft",
+      "style": "Tribe",
+      "bpm": 170,
+      "couleur": "#f28c28",
+      "motif": "spirale",
+      "rarete": "commun",
+      "recette": [
+        "#c:dyes/orange"
+      ],
+      "lieux": [
+        "village",
+        "mine"
+      ],
+      "actif": true
+    },
+    {
+      "id": "hardtek",
+      "exemple": "hardtek",
+      "titre": "Hangar 175",
+      "artiste": "Subcraft",
+      "style": "Hardtek",
+      "bpm": 175,
+      "couleur": "#e8433a",
+      "motif": "eclair",
+      "rarete": "commun",
+      "recette": [
+        "#c:dyes/red"
+      ],
+      "lieux": [
+        "village",
+        "mine"
+      ],
+      "actif": true
+    },
+    {
+      "id": "dub",
+      "exemple": "dub",
+      "titre": "Brouillard de basse",
+      "artiste": "Subcraft",
+      "style": "Dub",
+      "bpm": 140,
+      "couleur": "#58c04a",
+      "motif": "uni",
+      "rarete": "rare",
+      "recette": [
+        "#c:dyes/green"
+      ],
+      "lieux": [
+        "donjon",
+        "epave",
+        "temple"
+      ],
+      "actif": true
+    },
+    {
+      "id": "acid",
+      "exemple": "acid",
+      "titre": "Cristal acide",
+      "artiste": "Subcraft",
+      "style": "Acid",
+      "bpm": 145,
+      "couleur": "#f5d033",
+      "motif": "smiley",
+      "rarete": "legendaire",
+      "recette": [
+        "#c:dyes/yellow",
+        "subcraft:resonance_crystal"
+      ],
+      "lieux": [
+        "cite_antique",
+        "cite_end"
+      ],
+      "actif": true
+    }
+  ]
+}
