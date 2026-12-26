@@ -1,0 +1,30 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_leathers": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "#c:leathers"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:speaker_membrane"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_leathers"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:speaker_membrane"
+		]
+	}
+}

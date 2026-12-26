@@ -1,0 +1,13 @@
+{
+	"type": "minecraft:blasting",
+	"category": "misc",
+	"group": "neodymium_magnet",
+	"ingredient": {
+		"item": "subcraft:raw_neodymium"
+	},
+	"result": {
+		"id": "subcraft:neodymium_magnet"
+	},
+	"experience": 1.0,
+	"cookingtime": 100
+}

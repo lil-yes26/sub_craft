@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"PHP",
+		"PKP",
+		"PIP"
+	],
+	"key": {
+		"P": {"item": "subcraft:plywood_panel"},
+		"H": {"item": "subcraft:compression_driver"},
+		"K": {"item": "subcraft:kick_driver"},
+		"I": {"tag": "c:ingots/iron"}
+	},
+	"result": {
+		"id": "subcraft:mt130",
+		"count": 1
+	}
+}

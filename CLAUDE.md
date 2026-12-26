@@ -27,13 +27,16 @@ Sources séparées : `src/main` (commun, serveur compris) et `src/client` (rendu
 | Fichier | Rôle |
 |---|---|
 | `Subcraft` | point d'entrée, `Subcraft.id(chemin)` |
-| `block/ModBlocks` | caissons, type de block entity, onglet créatif |
+| `block/ModBlocks` | caissons, minerais, type de block entity, onglet créatif |
 | `block/SpeakerBlock` | caisson d'une case, états `facing` et `roll` |
 | `block/DoubleSpeakerBlock`, `TallSpeakerBlock`, `WideSpeakerBlock` | caissons de deux cases (`half` ou `part`) |
 | `block/SpeakerGeometry` | boîte, cases et matrice d'un caisson, partagées par les collisions et le rendu |
 | `block/SpeakerPlacement` | visée, aimantation, recherche de cases, pose, déplacement |
 | `block/SpeakerBlockEntity` | décalage fin et angle, sur chaque partie |
 | `block/SpeakerItem` | pose par le joueur ; `block/SpeakerPayload` : touches envoyées au serveur |
+| `item/ModItems` | matériaux et composants |
+| `world/ModWorldGen` | ajoute le minerai aux biomes, réglages dans `data/subcraft/worldgen` |
+| `world/ModLoot` | cristaux de résonance dans les coffres du jeu |
 | `client/SpeakerModel` | dessine le modèle depuis la partie principale, tourné et décalé |
 | `client/SpeakerPicking`, `SpeakerPreview`, `SpeakerControls` | visée hors de la case, fantôme, touches |
 | `client/mixin/BlockElementDeserializerMixin` | autorise n'importe quel angle dans les modèles JSON |
@@ -53,11 +56,19 @@ elle porte le modèle et c'est la seule qui donne l'objet.
 - Imports : java, bibliothèques, Fabric, Minecraft, puis `fr.sbcr`.
 - Assets et data en JSON écrits à la main (pas de datagen), tabulations. Tout texte existe dans `fr_fr.json` et `en_us.json`.
 - Un `<id>.bbmodel` à la racine par modèle 3D.
+- Textures d'objet : 16x16, `item/generated`, 4 à 9 couleurs, transparence 0 ou 100 %, lumière en haut à gauche, contour sombre
+  teinté. Les sources sont dans `materials.bbmodel` ; `docs/textures-preview.png` est la planche de contrôle (hors du jar).
+- Un nouvel objet demande : `ModItems`, l'onglet dans `ModBlocks`, modèle, texture, deux noms, recette et avancement de déblocage
+  dans `advancement/recipes`.
+- Recettes : tags `c:` pour les matières (fer, cuivre, cuir), `minecraft:planks` pour le bois. Nombre de haut-parleurs d'un caisson
+  = celui du vrai modèle ; un médium ou un grave de tête compte comme un haut-parleur de kick.
 - Ne jamais renommer un identifiant existant (`mth46` et `mt130` n'ont pas de tiret bas, c'est voulu).
 
 ## Pièges
 
 - 1.21.1 : dossiers de data au singulier (`recipe`, `loot_table`, `advancement`, `tags/item`) ; pas de `assets/*/items/`.
+- Un tag `c:` d'objet créé par le mod doit avoir son nom `tag.item.c.*`, sinon Fabric avertit au démarrage.
+- Les textures de minerai partent de la pierre et de l'ardoise du jeu : les refaire si on change de fond.
 - Les blockstates des caissons n'ont qu'une variante `""` : la rotation est faite par `SpeakerModel`, pas par le JSON.
 - `models/item/mhb_4818.json` contient le modèle complet du MHB ; les autres modèles d'objet pointent sur `models/block`.
 - La forme d'un caisson dépend de son block entity : garder `dynamicShape()` et ne pas la demander pour la lumière.

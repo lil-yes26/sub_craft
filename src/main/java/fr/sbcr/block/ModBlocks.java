@@ -5,10 +5,12 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -17,6 +19,7 @@ import net.minecraft.world.level.material.PushReaction;
 
 import fr.sbcr.Subcraft;
 import fr.sbcr.block.SpeakerGeometry.Box;
+import fr.sbcr.item.ModItems;
 
 public final class ModBlocks {
 	/** Caisson MHB-4818 (plan Marc.O Hornplans), 18 pouces, 122 x 61 x 76,2 cm en vrai. */
@@ -37,6 +40,10 @@ public final class ModBlocks {
 	/** Tête trois voies T3V, 12 + 8 pouces + moteur, 43,9 x 85,7 x 46 cm en vrai. */
 	public static final Block T3V = register("t3v", new TallSpeakerBlock(speaker(), new Box(2.25, 0, 4, 13.75, 22.5, 16)));
 
+	public static final Block NEODYMIUM_ORE = registerOre("neodymium_ore", BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_ORE));
+	public static final Block DEEPSLATE_NEODYMIUM_ORE = registerOre("deepslate_neodymium_ore",
+			BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_GOLD_ORE));
+
 	public static final BlockEntityType<SpeakerBlockEntity> SPEAKER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 			Subcraft.id("speaker"), BlockEntityType.Builder.of(SpeakerBlockEntity::new, MHB_4818, MTH_46, HD15, HD215, MT_130, T3V).build(null));
 
@@ -51,6 +58,18 @@ public final class ModBlocks {
 						output.accept(HD215);
 						output.accept(MT_130);
 						output.accept(T3V);
+						output.accept(NEODYMIUM_ORE);
+						output.accept(DEEPSLATE_NEODYMIUM_ORE);
+						output.accept(ModItems.RAW_NEODYMIUM);
+						output.accept(ModItems.NEODYMIUM_MAGNET);
+						output.accept(ModItems.COPPER_COIL);
+						output.accept(ModItems.SPEAKER_MEMBRANE);
+						output.accept(ModItems.PLYWOOD_PANEL);
+						output.accept(ModItems.BASS_DRIVER);
+						output.accept(ModItems.KICK_DRIVER);
+						output.accept(ModItems.COMPRESSION_DRIVER);
+						output.accept(ModItems.RESONANCE_CRYSTAL);
+						output.accept(ModItems.BLANK_VINYL);
 					})
 					.build());
 
@@ -72,6 +91,12 @@ public final class ModBlocks {
 	private static Block register(String name, SpeakerBlock block) {
 		Registry.register(BuiltInRegistries.BLOCK, Subcraft.id(name), block);
 		Registry.register(BuiltInRegistries.ITEM, Subcraft.id(name), new SpeakerItem(block, new Item.Properties()));
+		return block;
+	}
+
+	private static Block registerOre(String name, BlockBehaviour.Properties properties) {
+		Block block = Registry.register(BuiltInRegistries.BLOCK, Subcraft.id(name), new Block(properties));
+		Registry.register(BuiltInRegistries.ITEM, Subcraft.id(name), new BlockItem(block, new Item.Properties()));
 		return block;
 	}
 

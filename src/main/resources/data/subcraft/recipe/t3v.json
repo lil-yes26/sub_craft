@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"PHP",
+		"PKP",
+		"PKP"
+	],
+	"key": {
+		"P": {"item": "subcraft:plywood_panel"},
+		"H": {"item": "subcraft:compression_driver"},
+		"K": {"item": "subcraft:kick_driver"}
+	},
+	"result": {
+		"id": "subcraft:t3v",
+		"count": 1
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"PCP",
+		"PKP"
+	],
+	"key": {
+		"P": {"item": "subcraft:plywood_panel"},
+		"K": {"item": "subcraft:kick_driver"},
+		"C": {"item": "subcraft:copper_coil"}
+	},
+	"result": {
+		"id": "subcraft:hd15",
+		"count": 1
+	}
+}

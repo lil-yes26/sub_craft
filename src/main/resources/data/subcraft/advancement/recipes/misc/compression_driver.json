@@ -1,0 +1,39 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_neodymium_magnet": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:neodymium_magnet"}
+				]
+			}
+		},
+		"has_copper_coil": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:copper_coil"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:compression_driver"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_neodymium_magnet",
+			"has_copper_coil"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:compression_driver"
+		]
+	}
+}

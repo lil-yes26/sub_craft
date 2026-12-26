@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"ISI",
+		"CMC",
+		"MMM"
+	],
+	"key": {
+		"S": {"item": "subcraft:speaker_membrane"},
+		"I": {"tag": "c:ingots/iron"},
+		"C": {"item": "subcraft:copper_coil"},
+		"M": {"item": "subcraft:neodymium_magnet"}
+	},
+	"result": {
+		"id": "subcraft:bass_driver",
+		"count": 1
+	}
+}

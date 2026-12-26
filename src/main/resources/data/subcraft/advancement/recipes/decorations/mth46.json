@@ -1,0 +1,39 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_plywood_panel": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:plywood_panel"}
+				]
+			}
+		},
+		"has_bass_driver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:bass_driver"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:mth46"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_plywood_panel",
+			"has_bass_driver"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:mth46"
+		]
+	}
+}

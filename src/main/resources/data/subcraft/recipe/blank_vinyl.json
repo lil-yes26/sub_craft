@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"KKK",
+		"KPK",
+		"KKK"
+	],
+	"key": {
+		"K": {"item": "minecraft:dried_kelp"},
+		"P": {"item": "minecraft:paper"}
+	},
+	"result": {
+		"id": "subcraft:blank_vinyl",
+		"count": 1
+	}
+}

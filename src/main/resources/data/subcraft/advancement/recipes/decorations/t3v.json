@@ -1,0 +1,48 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_plywood_panel": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:plywood_panel"}
+				]
+			}
+		},
+		"has_kick_driver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:kick_driver"}
+				]
+			}
+		},
+		"has_compression_driver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:compression_driver"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:t3v"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_plywood_panel",
+			"has_kick_driver",
+			"has_compression_driver"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:t3v"
+		]
+	}
+}

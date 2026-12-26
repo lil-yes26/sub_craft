@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"PPP",
+		"CB ",
+		"PPP"
+	],
+	"key": {
+		"P": {"item": "subcraft:plywood_panel"},
+		"B": {"item": "subcraft:bass_driver"},
+		"C": {"item": "subcraft:copper_coil"}
+	},
+	"result": {
+		"id": "subcraft:mth46",
+		"count": 1
+	}
+}

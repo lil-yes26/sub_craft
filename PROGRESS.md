@@ -9,7 +9,7 @@ Une étape ne commence que si on la demande.
 
 ## Feuille de route
 
-1. [ ] Audit, matériaux, textures, recettes
+1. [x] Audit, matériaux, textures, recettes
 2. [ ] Son : platine, vinyles, caissons audibles, synchro multijoueur
 3. [ ] Mur de son : détection des caissons reliés, équilibre basse/kick/tête, dB
 4. [ ] Énergie : groupe électrogène, câbles, ampli
@@ -19,7 +19,7 @@ Une étape ne commence que si on la demande.
 8. [ ] Diapason, grappin-jack, bottes à rebond
 9. [ ] Table d'accordage : améliorations via cristaux de résonance
 10. [ ] Bruit et Alerte par zone
-11. [ ] Milice : Agent et Matraqueur
+11. [x] Milice : Agent et Matraqueur
 12. [ ] Milice : Brouilleur, Drone sonomètre, Commandant
 13. [ ] Descentes de la milice par vagues
 14. [ ] Canon à basses et Lance-vinyles
@@ -29,7 +29,7 @@ Une étape ne commence que si on la demande.
 18. [ ] PNJ : Mamie Tweeter, Bobine, le Passeur, Sergent Sourdine, Écho ; camp
 19. [ ] Ravers, foule, Vibe
 20. [ ] Muets et créatures sonores
-21. [ ] Hangars, avant-postes, prisons de DJ
+21. [x] Hangars, avant-postes, prisons de DJ
 22. [ ] Quatre temples des Fréquences à énigmes sonores
 23. [ ] Quatre gardiens : Sub, Kick, Médium, Aiguë
 24. [ ] Dimension Zone Muette
@@ -43,7 +43,12 @@ Une étape ne commence que si on la demande.
 ## Détail de l'étape 1
 
 - [x] Audit, CLAUDE.md, PROGRESS.md, fabric.mod.json
-- [ ] Matériaux et génération
-- [ ] Textures
-- [ ] Recettes
-- [ ] Vérification en jeu
+- [x] Matériaux et génération : néodyme à environ 65 % de la quantité d'or, mesuré sur 169 chunks
+- [x] Textures : 10 objets et 2 minerais, planche dans `docs/textures-preview.png`
+- [x] Recettes : 13 à l'établi, 2 cuissons, déblocage dans le livre
+- [x] Vérification en jeu (partie solo ; serveur dédié non essayé)
+
+## Notes pour la suite
+
+- `resonance_crystal` et `blank_vinyl` n'ont pas encore d'usage : étapes 9 et 2.
+- Le nom d'auteur dans `fabric.mod.json` est provisoire (« sbcr »).

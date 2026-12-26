@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"LPL",
+		"PPP"
+	],
+	"key": {
+		"L": {"tag": "c:leathers"},
+		"P": {"item": "minecraft:paper"}
+	},
+	"result": {
+		"id": "subcraft:speaker_membrane",
+		"count": 2
+	}
+}

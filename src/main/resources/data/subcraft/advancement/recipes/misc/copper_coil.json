@@ -1,0 +1,30 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_copper": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "#c:ingots/copper"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:copper_coil"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_copper"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:copper_coil"
+		]
+	}
+}
