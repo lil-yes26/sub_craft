@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"facing=north": {"model": "subcraft:block/turntable"},
+		"facing=east": {"model": "subcraft:block/turntable", "y": 90},
+		"facing=south": {"model": "subcraft:block/turntable", "y": 180},
+		"facing=west": {"model": "subcraft:block/turntable", "y": 270}
+	}
+}

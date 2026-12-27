@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"IRC",
+		"PMP",
+		"PPP"
+	],
+	"key": {
+		"I": {"tag": "c:ingots/iron"},
+		"R": {"item": "minecraft:redstone"},
+		"C": {"item": "subcraft:copper_coil"},
+		"M": {"item": "subcraft:neodymium_magnet"},
+		"P": {"item": "subcraft:plywood_panel"}
+	},
+	"result": {
+		"id": "subcraft:turntable",
+		"count": 1
+	}
+}

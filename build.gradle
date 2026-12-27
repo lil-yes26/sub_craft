@@ -45,8 +45,8 @@ sourceSets {
 	}
 
 	main {
-		// Rempli par buildMusic. À activer quand l'objet subcraft:vinyl et le registre des morceaux existeront :
-		// resources.srcDir "src/generated/resources"
+		// Rempli par buildMusic.
+		resources.srcDir "src/generated/resources"
 	}
 }
 

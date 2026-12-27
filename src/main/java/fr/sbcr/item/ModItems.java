@@ -1,11 +1,14 @@
 package fr.sbcr.item;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 
 import fr.sbcr.Subcraft;
+import fr.sbcr.music.VinylItem;
 
 /** Matériaux et composants des sound systems. */
 public final class ModItems {
@@ -23,11 +26,21 @@ public final class ModItems {
 
 	public static final Item BLANK_VINYL = register("blank_vinyl", new Item.Properties());
 
+	/** Morceau gravé sur un vinyle ; reste valable même si le morceau n'existe plus. */
+	public static final DataComponentType<ResourceLocation> TRACK = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Subcraft.id("track"),
+			DataComponentType.<ResourceLocation>builder().persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());
+
+	public static final Item VINYL = register("vinyl", new VinylItem(new Item.Properties().stacksTo(1)));
+
 	private ModItems() {
 	}
 
 	private static Item register(String name, Item.Properties properties) {
-		return Registry.register(BuiltInRegistries.ITEM, Subcraft.id(name), new Item(properties));
+		return register(name, new Item(properties));
+	}
+
+	private static Item register(String name, Item item) {
+		return Registry.register(BuiltInRegistries.ITEM, Subcraft.id(name), item);
 	}
 
 	/** Charge la classe, ce qui enregistre les objets. */

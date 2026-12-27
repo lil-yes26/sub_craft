@@ -1,10 +1,13 @@
 package fr.sbcr.block;
 
+import java.util.Comparator;
+
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -20,6 +23,9 @@ import net.minecraft.world.level.material.PushReaction;
 import fr.sbcr.Subcraft;
 import fr.sbcr.block.SpeakerGeometry.Box;
 import fr.sbcr.item.ModItems;
+import fr.sbcr.music.ModMusic;
+import fr.sbcr.music.Track;
+import fr.sbcr.music.VinylItem;
 
 public final class ModBlocks {
 	/** Caisson MHB-4818 (plan Marc.O Hornplans), 18 pouces, 122 x 61 x 76,2 cm en vrai. */
@@ -58,6 +64,7 @@ public final class ModBlocks {
 						output.accept(HD215);
 						output.accept(MT_130);
 						output.accept(T3V);
+						output.accept(ModMusic.TURNTABLE);
 						output.accept(NEODYMIUM_ORE);
 						output.accept(DEEPSLATE_NEODYMIUM_ORE);
 						output.accept(ModItems.RAW_NEODYMIUM);
@@ -70,6 +77,8 @@ public final class ModBlocks {
 						output.accept(ModItems.COMPRESSION_DRIVER);
 						output.accept(ModItems.RESONANCE_CRYSTAL);
 						output.accept(ModItems.BLANK_VINYL);
+						parameters.holders().lookup(Track.REGISTRY).ifPresent(tracks -> tracks.listElementIds()
+								.sorted(Comparator.comparing(ResourceKey::location)).forEach(track -> output.accept(VinylItem.of(track.location()))));
 					})
 					.build());
 

@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -87,6 +88,11 @@ public class SpeakerBlock extends HorizontalDirectionalBlock implements EntityBl
 	AABB localBounds(BlockState state, Offset offset) {
 		AABB bounds = geometry(state.getValue(ROLL)).bounds(state.getValue(FACING), offset);
 		return bounds.move(mainPos(state, BlockPos.ZERO));
+	}
+
+	/** Centre de l'enceinte dans le monde. */
+	public Vec3 center(BlockState state, Offset offset, BlockPos pos) {
+		return localBounds(state, offset).move(pos).getCenter();
 	}
 
 	/** Les deux parties ont la forme de l'enceinte entière : on la vise et on la heurte partout. */

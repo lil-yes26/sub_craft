@@ -13,6 +13,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import fr.sbcr.block.SpeakerGeometry.Offset;
+import fr.sbcr.music.SpeakerNetwork;
 
 /** Garde le décalage fin d'une enceinte ; les deux parties d'une grande enceinte ont le même. */
 public class SpeakerBlockEntity extends BlockEntity {
@@ -35,6 +36,7 @@ public class SpeakerBlockEntity extends BlockEntity {
 
 		if (level != null) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+			SpeakerNetwork.moved(level);
 		}
 	}
 

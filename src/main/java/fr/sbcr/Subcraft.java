@@ -7,6 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import fr.sbcr.block.ModBlocks;
 import fr.sbcr.block.SpeakerPayload;
 import fr.sbcr.item.ModItems;
+import fr.sbcr.music.ModMusic;
 import fr.sbcr.world.ModLoot;
 import fr.sbcr.world.ModWorldGen;
 
@@ -29,6 +30,7 @@ public class Subcraft implements ModInitializer {
 
 		ModBlocks.init();
 		ModItems.init();
+		ModMusic.init();
 		ModWorldGen.init();
 		ModLoot.init();
 		SpeakerPayload.init();

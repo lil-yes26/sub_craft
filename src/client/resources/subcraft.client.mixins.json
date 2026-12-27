@@ -4,8 +4,14 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"BlockElementDeserializerMixin",
+		"ChannelAccessor",
+		"ChannelHandleAccessor",
 		"ExampleClientMixin",
-		"GameRendererMixin"
+		"GameRendererMixin",
+		"MusicManagerMixin",
+		"SoundBufferLibraryAccessor",
+		"SoundEngineAccessor",
+		"SoundManagerAccessor"
 	],
 	"injectors": {
 		"defaultRequire": 1
