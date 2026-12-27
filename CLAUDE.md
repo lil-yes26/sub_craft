@@ -16,9 +16,12 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
 .\gradlew.bat runClient   # lance le jeu, dossier run/
 .\gradlew.bat buildMusic  # music/bank.json + morceaux -> src/generated/resources (demande ffmpeg)
 .\gradlew.bat checkMusic  # mesure le résultat
+.\gradlew.bat checkWall   # formules de dB et groupes de caissons ; fait aussi partie de build
 ```
 
 « Dependency requires at least JVM runtime version 25 » veut dire que `JAVA_HOME` pointe sur un Java plus ancien.
+Ne jamais compiler dans ce dossier pendant que le jeu du joueur tourne (`runClient`) : ses classes changent sous ses pieds et il plante.
+Compiler et essayer alors dans une copie du projet.
 `run/saves/` contient les mondes du joueur : ne jamais y toucher. Pour un essai automatique, utiliser un autre dossier avec
 `--args="--gameDir <dossier>"`.
 
@@ -42,12 +45,22 @@ Sources séparées : `src/main` (commun, serveur compris) et `src/client` (rendu
 | `music/ModMusic` | platine, menu, lancement de tout le paquet `music` |
 | `music/Track`, `Tracks`, `VinylItem` | registre de données `subcraft:track`, recherche d'un morceau, objet vinyle |
 | `music/TurntableBlock`, `TurntableBlockEntity`, `TurntableMenu` | platine ; tout l'état vient du serveur |
-| `music/SpeakerNetwork` | caissons et platines chargés, liaisons recalculées seulement après un changement |
+| `wall/SoundSystem` | **API interne** : niveau à une position, mur d'un caisson, événements |
+| `wall/WallManager` | murs et platines d'un monde, traités à la fin du tick où quelque chose a changé |
+| `wall/SpeakerGraph`, `SpeakerVolume` | contacts et groupes ; volume réel d'un caisson (sans dépendance au monde) |
+| `wall/Decibels`, `WallPower`, `Tier` | formules, puissance d'un mur, paliers |
+| `wall/SpeakerSpecs`, `WallConfig` | voie de chaque modèle ; réglages, dont le niveau par modèle |
+| `wall/WallSound` | ce que le client reçoit d'un mur, avec la platine |
+| `wall/SoundMeterItem`, `WallSheetPayload`, `LevelPayload` | sonomètre côté serveur |
+| `wall/WallMilestones` | paliers fêtés, succès, message de mur complet |
 | `music/MusicClock`, `SyncPayload`, `SoundConfig` | horloge réelle, rappel du temps écoulé, réglages |
 | `music/RandomVinylFunction` | fonction de butin `subcraft:random_vinyl` (champ `place`) |
 | `client/TurntableAudio`, `TurntableDeck`, `TurntableSound` | sources OpenAL, calage des 3 voies, mémoire |
 | `client/TurntableRenderer`, `TurntableScreen`, `VinylClient` | vinyle et bras, interface, couleur des étiquettes |
 | `tools/` | `buildMusic` et ses exemples, hors du jar |
+| `client/SoundMeterClient` | jauge, fiche, contours et libellés |
+| `client/WallEffects`, `SpeakerRenderer`, `Envelope` | vibrations, poussière, caméra, d'après l'enveloppe du morceau |
+| `client/ClientConfig` | effets, dans `config/subcraft-client.json` |
 | `client/SpeakerModel` | dessine le modèle depuis la partie principale, tourné et décalé |
 | `client/SpeakerPicking`, `SpeakerPreview`, `SpeakerControls` | visée hors de la case, fantôme, touches |
 | `client/mixin/BlockElementDeserializerMixin` | autorise n'importe quel angle dans les modèles JSON |
@@ -60,6 +73,29 @@ Sources séparées : `src/main` (commun, serveur compris) et `src/client` (rendu
 
 Le fantôme, le client et le serveur font exactement le même calcul. `half=lower` / `part=main` est la partie principale :
 elle porte le modèle et c'est la seule qui donne l'objet.
+
+## Murs et API du son
+
+Un mur = caissons reliés par contact, à 4 pixels près, sur leur volume réel. Une platine alimente tout mur dont un caisson est à portée ;
+un mur obéit à la platine la plus proche, la première par position en cas d'égalité.
+
+Les autres parties du mod passent par `fr.sbcr.wall.SoundSystem`, côté serveur et sur son fil :
+
+| Appel | Résultat |
+|---|---|
+| `levelAt(level, Vec3)` | niveau total en dB, `Decibels.SILENCE` (moins l'infini) sans musique |
+| `wallAt(level, BlockPos)` | `Optional<Wall>` du caisson, n'importe laquelle de ses cases |
+| `walls(level)`, `walls(level, platine)` | murs chargés, murs d'une platine |
+| `currentLevel(level, wall)` | niveau du mur à un bloc en ce moment |
+| `WALL_CHANGED`, `WALL_REMOVED` | mur créé, modifié ou relié ; mur disparu ou absorbé |
+| `MUSIC_STARTED`, `MUSIC_STOPPED` | platine lancée (ou chargée en lecture) ; arrêtée, cassée ou déchargée |
+
+`Wall` est figé : `speakers()`, `power()` (niveaux, nombres et tailles par voie, équilibre), `tier()`, `turntable()`, `full()`, `distanceTo`.
+Ne pas garder un `Wall` d'un tick à l'autre, le redemander ; son `id` change après un redémarrage.
+
+- Voie : `15 log10(somme des 10^(référence / 15))`, soit référence + 15 log10(n) pour n caissons identiques.
+- Voies et murs entre eux : addition en énergie. Équilibre : jusqu'à +3 dB. Distance : -6 dB par doublement.
+- Un nouveau caisson demande une ligne dans `SpeakerSpecs` et une dans `WallConfig.defaults()`.
 
 ## Conventions
 
@@ -89,4 +125,7 @@ elle porte le modèle et c'est la seule qui donne l'objet.
 - `src/generated/resources` est écrit par `buildMusic` et absent de git : ne rien y modifier à la main, le régénérer après un clone.
 - Le jeu supprime une source quand son volume de catégorie passe à 0 et ne libère jamais un son chargé en mémoire : `TurntableDeck` et `TurntableAudio` s'en occupent.
 - Les 3 voies ont des fréquences différentes (11025 et 44100 Hz) : toujours se placer en secondes, jamais en échantillons.
+- Un caisson qui vibre est retiré du maillage du chunk (`WallEffects.isHidden`) et dessiné par `SpeakerRenderer` : un nouveau rendu de caisson doit passer par les deux.
+- Un caisson dont le chunk est déchargé reste dans son mur tant qu'un autre est chargé : ne pas supposer que son block entity existe.
+- `SpeakerSpec` et les formules ne doivent pas toucher aux registres du jeu, sinon `checkWall` ne démarre plus.
 - Axe du plateau et pivot du bras : mêmes valeurs dans `TurntableRenderer` et `turntable.bbmodel`. Le bras est un modèle à part.

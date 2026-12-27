@@ -11,7 +11,7 @@ Une étape ne commence que si on la demande.
 
 1. [x] Audit, matériaux, textures, recettes
 2. [x] Son : platine, vinyles, caissons audibles, synchro multijoueur
-3. [ ] Mur de son : détection des caissons reliés, équilibre basse/kick/tête, dB
+3. [x] Mur de son : détection des caissons reliés, équilibre basse/kick/tête, dB
 4. [ ] Énergie : groupe électrogène, câbles, ampli
 5. [ ] Bobineuse, presse à vinyle, assembleuse
 6. [ ] Entonnoirs et compatibilité avec d'autres mods
@@ -19,7 +19,7 @@ Une étape ne commence que si on la demande.
 8. [ ] Diapason, grappin-jack, bottes à rebond
 9. [ ] Table d'accordage : améliorations via cristaux de résonance
 10. [ ] Bruit et Alerte par zone
-11. [x] Milice : Agent et Matraqueur
+11. [ ] Milice : Agent et Matraqueur
 12. [ ] Milice : Brouilleur, Drone sonomètre, Commandant
 13. [ ] Descentes de la milice par vagues
 14. [ ] Canon à basses et Lance-vinyles
@@ -29,7 +29,7 @@ Une étape ne commence que si on la demande.
 18. [ ] PNJ : Mamie Tweeter, Bobine, le Passeur, Sergent Sourdine, Écho ; camp
 19. [ ] Ravers, foule, Vibe
 20. [ ] Muets et créatures sonores
-21. [x] Hangars, avant-postes, prisons de DJ
+21. [ ] Hangars, avant-postes, prisons de DJ
 22. [ ] Quatre temples des Fréquences à énigmes sonores
 23. [ ] Quatre gardiens : Sub, Kick, Médium, Aiguë
 24. [ ] Dimension Zone Muette
@@ -58,7 +58,16 @@ Une étape ne commence que si on la demande.
 - [x] Essais automatiques à un joueur : pause, lag, volume à 0, F3+T, dimension, chunk déchargé, casse, deux platines
 - [ ] À faire par le joueur : écoute, essai à deux joueurs, serveur dédié avec un monde (voir `docs/musique.md`)
 
+## Détail de l'étape 3
+
+- [x] Murs par contact sur le volume réel : quinconce, éventail, fusion, coupure, limite de 256, chunks déchargés, redémarrage
+- [x] dB, équilibre, paliers, volume et portée plafonnés ; API `SoundSystem`
+- [x] Sonomètre : jauge, fiche, contours et libellés ; dB dans l'interface de la platine
+- [x] Vibrations, poussière et caméra d'après la vraie musique ; paliers fêtés, 3 succès
+- [x] `checkWall` (dans `build`) et essais automatiques en jeu à un joueur
+- [ ] À faire par le joueur : écoute et ressenti, deux joueurs, serveur dédié avec un monde (voir `docs/mur-de-son.md`)
+
 ## Notes pour la suite
 
-- `resonance_crystal` et `blank_vinyl` n'ont pas encore d'usage : étapes 9 et 2.
+- `resonance_crystal` ne sert qu'au sonomètre pour l'instant : étape 9.
 - Le nom d'auteur dans `fabric.mod.json` est provisoire (« sbcr »).

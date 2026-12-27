@@ -106,7 +106,7 @@ En multijoueur, c'est celui du serveur qui compte.
 | Réglage | Départ | Rôle |
 |---|---|---|
 | `rayon_liaison` | 16 | distance maximale entre un caisson et sa platine |
-| `portee_basse`, `portee_kick`, `portee_tete` | 64, 48, 32 | distances d'écoute en blocs |
+| `portee_basse`, `portee_kick`, `portee_tete` | 64, 48, 32 | distances d'écoute d'une voie à 105 dB, en blocs ; elles suivent ensuite les dB du mur (voir `mur-de-son.md`) |
 | `portee_casque` | 4 | distance d'écoute sans aucun caisson |
 | `volume_basse`, `volume_kick`, `volume_tete`, `volume_casque` | 1, 1, 1, 0.25 | de 0 à 1 |
 
