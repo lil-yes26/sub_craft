@@ -3,6 +3,7 @@ package fr.sbcr.client;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -27,6 +28,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import fr.sbcr.block.SpeakerBlock;
+import fr.sbcr.energy.NetworkSheetPayload;
+import fr.sbcr.energy.PowerStatus;
 import fr.sbcr.music.Voice;
 import fr.sbcr.wall.Decibels;
 import fr.sbcr.wall.LevelPayload;
@@ -47,10 +50,13 @@ public final class SoundMeterClient {
 	private static final int SCREEN = 0xFF14251A;
 	private static final int GREEN = 0xFF8CF06A;
 	private static final int DIM = 0xFF4E8A50;
+	private static final int TITLE = 0xFFE8E0D0;
+	private static final int GRAY = 0xFFB8B0A4;
 
 	private static float level = Float.NEGATIVE_INFINITY;
 	private static float needle = SCALE_MIN;
 	private static WallSheetPayload sheet;
+	private static NetworkSheetPayload network;
 	private static long sheetEnd;
 
 	private SoundMeterClient() {
@@ -60,10 +66,17 @@ public final class SoundMeterClient {
 		ClientPlayNetworking.registerGlobalReceiver(LevelPayload.TYPE, (payload, context) -> level = payload.level());
 		ClientPlayNetworking.registerGlobalReceiver(WallSheetPayload.TYPE, (payload, context) -> {
 			sheet = payload;
+			network = null;
+			sheetEnd = System.currentTimeMillis() + SHEET_MILLIS;
+		});
+		ClientPlayNetworking.registerGlobalReceiver(NetworkSheetPayload.TYPE, (payload, context) -> {
+			sheet = null;
+			network = payload;
 			sheetEnd = System.currentTimeMillis() + SHEET_MILLIS;
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			sheet = null;
+			network = null;
 			level = Float.NEGATIVE_INFINITY;
 		});
 		HudRenderCallback.EVENT.register(SoundMeterClient::hud);
@@ -85,8 +98,12 @@ public final class SoundMeterClient {
 			needle = SCALE_MIN;
 		}
 
-		if (sheet != null && System.currentTimeMillis() < sheetEnd) {
-			sheet(graphics, client.font, sheet);
+		if (System.currentTimeMillis() < sheetEnd) {
+			if (sheet != null) {
+				sheet(graphics, client.font, sheet);
+			} else if (network != null) {
+				network(graphics, client.font, network);
+			}
 		}
 	}
 
@@ -123,7 +140,7 @@ public final class SoundMeterClient {
 		List<Integer> colors = new ArrayList<>();
 		int total = sheet.speakers().stream().mapToInt(List::size).sum();
 		lines.add(Component.translatable("gui.subcraft.sheet.title", total));
-		colors.add(0xFFE8E0D0);
+		colors.add(TITLE);
 
 		for (Voice voice : Voice.ALL) {
 			lines.add(Component.translatable("gui.subcraft.sheet.voice", Component.translatable("gui.subcraft.voice." + voice.getSerializedName()),
@@ -136,12 +153,28 @@ public final class SoundMeterClient {
 		lines.add(Component.translatable("gui.subcraft.tier", sheet.tier().title(), Math.round(sheet.balance())));
 		lines.add(sheet.turntable().map(pos -> Component.translatable("gui.subcraft.sheet.turntable", pos.getX(), pos.getY(), pos.getZ()))
 				.orElseGet(() -> Component.translatable("gui.subcraft.sheet.no_turntable")));
-		lines.add(Component.translatable(sheet.advice()));
+		// Sans courant, la cause passe avant les conseils de montage.
+		lines.add(sheet.status() == PowerStatus.READY || sheet.status() == PowerStatus.NO_TURNTABLE ? Component.translatable(sheet.advice()) : sheet.status().title());
 
 		while (colors.size() < lines.size()) {
-			colors.add(colors.size() == lines.size() - 1 ? GREEN : 0xFFB8B0A4);
+			colors.add(colors.size() == lines.size() - 1 ? GREEN : GRAY);
 		}
 
+		panel(graphics, font, lines, colors);
+	}
+
+	private static void network(GuiGraphics graphics, Font font, NetworkSheetPayload network) {
+		List<Component> lines = new ArrayList<>();
+		lines.add(network.cables() == 0 ? Component.translatable("gui.subcraft.network.unplugged")
+				: Component.translatable("gui.subcraft.network.title", network.cables()));
+		lines.add(Component.translatable("gui.subcraft.network.production", String.format(Locale.ROOT, "%.1f", network.production())));
+		lines.add(Component.translatable("gui.subcraft.network.consumption", String.format(Locale.ROOT, "%.1f", network.consumption())));
+		lines.add(Component.translatable("gui.subcraft.network.stored", network.stored(), network.capacity()));
+		lines.add(Component.translatable("gui.subcraft.network.machines", network.producers(), network.consumers(), network.batteries()));
+		panel(graphics, font, lines, List.of(TITLE, GREEN, COLORS[1], COLORS[2], GRAY));
+	}
+
+	private static void panel(GuiGraphics graphics, Font font, List<Component> lines, List<Integer> colors) {
 		int width = lines.stream().mapToInt(font::width).max().orElse(0) + 14;
 		int height = lines.size() * 11 + 11;
 		int x = graphics.guiWidth() - width - 6;

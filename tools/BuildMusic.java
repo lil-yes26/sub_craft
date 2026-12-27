@@ -57,6 +57,7 @@ public final class BuildMusic {
 	private final Path music;
 	private final Path output;
 	private final Path cache;
+	private final Path machineSounds;
 	private final String ffmpeg;
 	private final List<String> errors = new ArrayList<>();
 	private final List<String> warnings = new ArrayList<>();
@@ -65,6 +66,7 @@ public final class BuildMusic {
 		this.music = root.resolve("music");
 		this.output = root.resolve("src/generated/resources");
 		this.cache = root.resolve("build/music");
+		this.machineSounds = root.resolve("tools/machine_sounds.json");
 		String custom = System.getenv("FFMPEG");
 		this.ffmpeg = custom == null || custom.isBlank() ? "ffmpeg" : custom;
 	}
@@ -667,6 +669,9 @@ public final class BuildMusic {
 			}
 		}
 
+		// Bruits des machines : le jeu ne lit qu'un seul sounds.json par mod.
+		JsonObject machines = JsonParser.parseString(Files.readString(machineSounds)).getAsJsonObject();
+		machines.entrySet().forEach(sound -> sounds.add(sound.getKey(), sound.getValue()));
 		files.put(Path.of("assets/subcraft/sounds.json"), json(sounds));
 
 		// Ce dossier n'appartient qu'à cet outil : on retire les vinyles qui ne sont plus dans la banque.

@@ -2,7 +2,6 @@ package fr.sbcr.client;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -24,7 +23,7 @@ public class TurntableScreen extends AbstractContainerScreen<TurntableMenu> {
 
 	private final Button[] voices = new Button[3];
 	private Button play;
-	private VolumeSlider volume;
+	private StepSlider volume;
 
 	public TurntableScreen(TurntableMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title);
@@ -36,7 +35,8 @@ public class TurntableScreen extends AbstractContainerScreen<TurntableMenu> {
 	protected void init() {
 		super.init();
 		play = addRenderableWidget(Button.builder(Component.empty(), button -> send(TurntableMenu.PLAY)).bounds(leftPos + 12, topPos + 52, 60, 20).build());
-		volume = addRenderableWidget(new VolumeSlider(leftPos + 78, topPos + 52, 110, 20));
+		volume = addRenderableWidget(new StepSlider(leftPos + 78, topPos + 52, 110, 20, TurntableMenu.VOLUME_STEPS,
+				percent -> Component.translatable("gui.subcraft.volume", percent), step -> send(TurntableMenu.VOLUME + step)));
 
 		for (Voice voice : Voice.ALL) {
 			int i = voice.ordinal();
@@ -136,6 +136,13 @@ public class TurntableScreen extends AbstractContainerScreen<TurntableMenu> {
 			return;
 		}
 
+		// Aucun mur ne peut jouer : dire pourquoi, le son passe au casque.
+		if (turntable.getWalls().stream().noneMatch(wall -> wall.status().canPlay())) {
+			centered(graphics, turntable.getWalls().get(0).status().title(), 122, TEXT);
+			centered(graphics, Component.translatable("gui.subcraft.no_sound"), 134, DIM);
+			return;
+		}
+
 		double now = Decibels.add(turntable.getWalls().stream().mapToDouble(WallSound::level).toArray());
 		Tier tier = Tier.byOrdinal(turntable.getTier());
 		centered(graphics, turntable.isPlaying() && now != Decibels.SILENCE
@@ -157,48 +164,7 @@ public class TurntableScreen extends AbstractContainerScreen<TurntableMenu> {
 
 	@Override
 	public boolean mouseReleased(double mouseX, double mouseY, int button) {
-		volume.held = false;
+		volume.letGo();
 		return super.mouseReleased(mouseX, mouseY, button);
-	}
-
-	private final class VolumeSlider extends AbstractSliderButton {
-		private int sent = -1;
-		private boolean held;
-
-		private VolumeSlider(int x, int y, int width, int height) {
-			super(x, y, width, height, Component.empty(), 0);
-		}
-
-		/** Suit le serveur, sauf pendant que le joueur tient le curseur. */
-		private void follow(float value) {
-			if (!held) {
-				this.value = value;
-				this.sent = step();
-				updateMessage();
-			}
-		}
-
-		private int step() {
-			return (int) Math.round(value * TurntableMenu.VOLUME_STEPS);
-		}
-
-		@Override
-		public void onClick(double mouseX, double mouseY) {
-			held = true;
-			super.onClick(mouseX, mouseY);
-		}
-
-		@Override
-		protected void updateMessage() {
-			setMessage(Component.translatable("gui.subcraft.volume", step() * 100 / TurntableMenu.VOLUME_STEPS));
-		}
-
-		@Override
-		protected void applyValue() {
-			if (step() != sent) {
-				sent = step();
-				send(TurntableMenu.VOLUME + sent);
-			}
-		}
 	}
 }

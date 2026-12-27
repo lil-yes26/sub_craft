@@ -189,7 +189,7 @@ public final class WallEffects {
 		double reach = ClientConfig.get().distance_effets;
 
 		for (WallSound wall : deck.turntable.getWalls()) {
-			if (wall.tier().compareTo(Tier.FREE_PARTY) < 0 || deck.turntable.isMuted(Voice.BASS)) {
+			if (wall.tier().compareTo(Tier.FREE_PARTY) < 0 || wall.gains()[Voice.BASS.ordinal()] <= 0 || deck.turntable.isMuted(Voice.BASS)) {
 				continue;
 			}
 

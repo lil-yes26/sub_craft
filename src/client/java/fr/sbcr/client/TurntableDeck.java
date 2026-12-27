@@ -23,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import fr.sbcr.block.SpeakerBlock;
 import fr.sbcr.client.mixin.ChannelAccessor;
 import fr.sbcr.client.mixin.ChannelHandleAccessor;
+import fr.sbcr.energy.PowerStatus;
 import fr.sbcr.item.ModItems;
 import fr.sbcr.music.MusicClock;
 import fr.sbcr.music.Track;
@@ -143,7 +144,8 @@ final class TurntableDeck {
 	}
 
 	private boolean isHeadphone() {
-		return turntable.getWalls().isEmpty();
+		// Un mur sans courant ne compte pas : la platine joue au casque et reste calée.
+		return turntable.getWalls().stream().noneMatch(wall -> wall.status().canPlay());
 	}
 
 	/** Endroit d'où une voie s'entend le mieux. */
@@ -174,7 +176,8 @@ final class TurntableDeck {
 				continue;
 			}
 
-			Source source = new Source(nearest, wall.gains()[voice.ordinal()], wall.ranges()[voice.ordinal()]);
+			Source source = new Source(nearest, wall.gains()[voice.ordinal()] * (wall.status() == PowerStatus.OVERLOAD ? MachineSounds.OVERLOAD_MUSIC : 1),
+					wall.ranges()[voice.ordinal()]);
 
 			if (best == null || source.heard(ear) > best.heard(ear)
 					|| source.heard(ear) == best.heard(ear) && nearest.distanceToSqr(ear) < best.position.distanceToSqr(ear)) {

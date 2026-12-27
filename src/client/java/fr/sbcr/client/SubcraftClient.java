@@ -9,5 +9,6 @@ public class SubcraftClient implements ClientModInitializer {
 		SpeakerControls.init();
 		SpeakerPreview.init();
 		MusicClient.init();
+		EnergyClient.init();
 	}
 }

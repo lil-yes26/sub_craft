@@ -1,0 +1,14 @@
+{
+	"machine.engine": {
+		"subtitle": "subtitles.subcraft.engine",
+		"sounds": [{"name": "subcraft:machine/engine", "attenuation_distance": 20}]
+	},
+	"machine.trip": {
+		"subtitle": "subtitles.subcraft.trip",
+		"sounds": [{"name": "subcraft:machine/trip", "attenuation_distance": 24}]
+	},
+	"machine.overload": {
+		"subtitle": "subtitles.subcraft.overload",
+		"sounds": [{"name": "subcraft:machine/overload", "attenuation_distance": 24}]
+	}
+}
