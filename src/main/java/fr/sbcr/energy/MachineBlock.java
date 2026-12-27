@@ -78,6 +78,11 @@ public class MachineBlock extends HorizontalDirectionalBlock implements EntityBl
 		return false;
 	}
 
+	/** Vrai si un câble peut se brancher sur cette face. */
+	public boolean takesCable(BlockGetter level, BlockPos pos, Direction side) {
+		return true;
+	}
+
 	/** Le sonomètre lit le réseau au lieu d'ouvrir l'interface. */
 	@Override
 	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,

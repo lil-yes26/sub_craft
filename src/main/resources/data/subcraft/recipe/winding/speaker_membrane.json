@@ -1,0 +1,13 @@
+{
+	"type": "subcraft:winding",
+	"ingredients": [
+		{"ingredient": {"tag": "c:leathers"}, "count": 2},
+		{"ingredient": {"item": "minecraft:paper"}, "count": 4}
+	],
+	"result": {
+		"id": "subcraft:speaker_membrane",
+		"count": 4
+	},
+	"duration": 100,
+	"energy": 10
+}

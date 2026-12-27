@@ -24,6 +24,7 @@ import fr.sbcr.Subcraft;
 import fr.sbcr.block.SpeakerGeometry.Box;
 import fr.sbcr.energy.ModEnergy;
 import fr.sbcr.item.ModItems;
+import fr.sbcr.machine.ModMachines;
 import fr.sbcr.music.ModMusic;
 import fr.sbcr.music.Track;
 import fr.sbcr.music.VinylItem;
@@ -66,6 +67,9 @@ public final class ModBlocks {
 						output.accept(MT_130);
 						output.accept(T3V);
 						output.accept(ModMusic.TURNTABLE);
+						output.accept(ModMachines.COIL_WINDER);
+						output.accept(ModMachines.VINYL_PRESS);
+						output.accept(ModMachines.ASSEMBLER);
 						output.accept(ModEnergy.AMP_RACK);
 						output.accept(ModEnergy.GENERATOR);
 						output.accept(ModItems.FUEL_CAN);
@@ -84,6 +88,7 @@ public final class ModBlocks {
 						output.accept(ModItems.KICK_DRIVER);
 						output.accept(ModItems.COMPRESSION_DRIVER);
 						output.accept(ModItems.RESONANCE_CRYSTAL);
+						output.accept(ModItems.VINYL_PELLETS);
 						output.accept(ModItems.BLANK_VINYL);
 						parameters.holders().lookup(Track.REGISTRY).ifPresent(tracks -> tracks.listElementIds()
 								.sorted(Comparator.comparing(ResourceKey::location)).forEach(track -> output.accept(VinylItem.of(track.location()))));

@@ -1,0 +1,15 @@
+{
+	"type": "subcraft:assembling",
+	"ingredients": [
+		{"ingredient": {"item": "subcraft:plywood_panel"}, "count": 4},
+		{"ingredient": {"item": "subcraft:compression_driver"}, "count": 1},
+		{"ingredient": {"item": "subcraft:kick_driver"}, "count": 1},
+		{"ingredient": {"tag": "c:ingots/iron"}, "count": 1}
+	],
+	"result": {
+		"id": "subcraft:mt130",
+		"count": 1
+	},
+	"duration": 300,
+	"energy": 30
+}

@@ -1,0 +1,16 @@
+{
+	"type": "subcraft:assembling",
+	"ingredients": [
+		{"ingredient": {"tag": "c:ingots/iron"}, "count": 1},
+		{"ingredient": {"item": "subcraft:copper_coil"}, "count": 2},
+		{"ingredient": {"item": "subcraft:neodymium_magnet"}, "count": 1},
+		{"ingredient": {"item": "subcraft:plywood_panel"}, "count": 2},
+		{"ingredient": {"item": "minecraft:redstone"}, "count": 1}
+	],
+	"result": {
+		"id": "subcraft:amp_rack",
+		"count": 1
+	},
+	"duration": 300,
+	"energy": 30
+}

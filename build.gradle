@@ -9,6 +9,14 @@ repositories {
 		url = "https://maven.fabricmc.net/"
 	}
 
+	// EMI, seulement pour afficher les recettes des machines.
+	maven {
+		url = "https://maven.terraformersmc.com/releases/"
+		content {
+			includeGroup "dev.emi"
+		}
+	}
+
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
@@ -42,6 +50,16 @@ loom {
 	}
 }
 
+// Essais des machines dans un vrai monde sans fenêtre : ./gradlew runGameTest, compris dans build.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "subcraft-test"
+		enableGameTests = true
+		enableClientGameTests = false
+	}
+}
+
 sourceSets {
 	// Préparation de la musique ; rien de ce dossier ne va dans le jar.
 	tools {
@@ -66,6 +84,13 @@ dependencies {
 
 	// Énergie commune aux mods Fabric, incluse dans le jar.
 	modApi include("teamreborn:energy:${project.energy_version}")
+
+	// Facultatif : le mod marche sans EMI. Pour l'essayer : ./gradlew runClient -Pemi
+	modClientCompileOnly "dev.emi:emi-fabric:${project.emi_version}:api"
+
+	if (project.hasProperty("emi")) {
+		modLocalRuntime "dev.emi:emi-fabric:${project.emi_version}"
+	}
 
 	// Déjà utilisé par Minecraft ; ici seulement pour les outils de musique.
 	toolsImplementation "com.google.code.gson:gson:2.10.1"

@@ -1,0 +1,10 @@
+{
+	"type": "subcraft:pressing",
+	"ingredients": [
+		{"ingredient": {"item": "subcraft:vinyl"}, "count": 1},
+		{"ingredient": {"tag": "c:ingots/copper"}, "count": 1}
+	],
+	"track": "stamper",
+	"duration": 200,
+	"energy": 20
+}

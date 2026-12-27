@@ -1,0 +1,14 @@
+{
+	"type": "subcraft:assembling",
+	"ingredients": [
+		{"ingredient": {"item": "subcraft:plywood_panel"}, "count": 4},
+		{"ingredient": {"item": "subcraft:kick_driver"}, "count": 2},
+		{"ingredient": {"item": "subcraft:copper_coil"}, "count": 1}
+	],
+	"result": {
+		"id": "subcraft:hd215",
+		"count": 1
+	},
+	"duration": 300,
+	"energy": 30
+}

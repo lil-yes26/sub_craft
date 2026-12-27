@@ -1,0 +1,39 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_kick_driver": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:kick_driver"}
+				]
+			}
+		},
+		"has_coil_winder": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:coil_winder"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:assembler"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_kick_driver",
+			"has_coil_winder"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:assembler"
+		]
+	}
+}

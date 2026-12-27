@@ -1,6 +1,7 @@
 package fr.sbcr.energy;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -8,9 +9,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -26,7 +29,8 @@ import fr.sbcr.wall.SoundSystem;
 import fr.sbcr.wall.WallMilestones;
 
 /** Moteur du groupe : ne brûle que si sa réserve a la place de recevoir le courant. */
-public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
+public class GeneratorBlockEntity extends BlockEntity implements MenuProvider, WorldlyContainer {
+	private static final int[] FUEL_SLOT = {0};
 	/** Le moteur ne s'arrête pas entre deux petites demandes. */
 	private static final int IDLE_TICKS = 40;
 
@@ -160,6 +164,68 @@ public class GeneratorBlockEntity extends BlockEntity implements MenuProvider {
 		}
 
 		fuel.setChanged();
+	}
+
+	// ---- entonnoirs : combustible par toutes les faces, récipients vides par le dessous ----
+
+	@Override
+	public int[] getSlotsForFace(Direction side) {
+		return FUEL_SLOT;
+	}
+
+	@Override
+	public boolean canPlaceItem(int slot, ItemStack stack) {
+		return burnTime(stack) > 0;
+	}
+
+	@Override
+	public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+		return side != Direction.DOWN && canPlaceItem(slot, stack);
+	}
+
+	@Override
+	public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+		return side == Direction.DOWN && burnTime(stack) <= 0;
+	}
+
+	@Override
+	public int getContainerSize() {
+		return 1;
+	}
+
+	@Override
+	public boolean isEmpty() {
+		return fuel.isEmpty();
+	}
+
+	@Override
+	public ItemStack getItem(int slot) {
+		return fuel.getItem(slot);
+	}
+
+	@Override
+	public ItemStack removeItem(int slot, int count) {
+		return fuel.removeItem(slot, count);
+	}
+
+	@Override
+	public ItemStack removeItemNoUpdate(int slot) {
+		return fuel.removeItemNoUpdate(slot);
+	}
+
+	@Override
+	public void setItem(int slot, ItemStack stack) {
+		fuel.setItem(slot, stack);
+	}
+
+	@Override
+	public void clearContent() {
+		fuel.clearContent();
+	}
+
+	@Override
+	public boolean stillValid(Player player) {
+		return Container.stillValidBlockEntity(this, player);
 	}
 
 	@Override

@@ -17,16 +17,19 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 import fr.sbcr.energy.GeneratorBlock;
 import fr.sbcr.energy.GeneratorBlockEntity;
 import fr.sbcr.energy.ModEnergy;
 import fr.sbcr.energy.PowerStatus;
+import fr.sbcr.machine.ModMachines;
+import fr.sbcr.machine.ProcessorBlockEntity;
 import fr.sbcr.music.Voice;
 import fr.sbcr.wall.WallSound;
 
-/** Moteurs des groupes et grésillement des murs en surcharge. */
+/** Moteurs des groupes, bruit des machines et grésillement des murs en surcharge. */
 public final class MachineSounds {
 	private static final double ENGINE_RANGE = 20;
 	private static final int MAX_ENGINES = 6;
@@ -35,7 +38,7 @@ public final class MachineSounds {
 	private static final float GRIT_VOLUME = 0.22F;
 	static final float OVERLOAD_MUSIC = 0.8F;
 
-	private static final Set<GeneratorBlockEntity> GENERATORS = new HashSet<>();
+	private static final Set<BlockEntity> MACHINES = new HashSet<>();
 	private static final Map<BlockPos, Loop> ENGINES = new HashMap<>();
 	private static Loop grit;
 
@@ -77,17 +80,17 @@ public final class MachineSounds {
 
 	static void init() {
 		ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof GeneratorBlockEntity generator) {
-				GENERATORS.add(generator);
+			if (entity instanceof GeneratorBlockEntity || entity instanceof ProcessorBlockEntity) {
+				MACHINES.add(entity);
 			}
 		});
-		ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((entity, level) -> GENERATORS.remove(entity));
+		ClientBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((entity, level) -> MACHINES.remove(entity));
 		ClientTickEvents.END_CLIENT_TICK.register(MachineSounds::tick);
 	}
 
 	private static void tick(Minecraft client) {
 		if (client.level == null || client.player == null) {
-			GENERATORS.clear();
+			MACHINES.clear();
 			ENGINES.clear();
 			grit = null;
 			return;
@@ -103,15 +106,17 @@ public final class MachineSounds {
 
 	private static void engines(Minecraft client) {
 		Vec3 ear = TurntableAudio.ear(client);
-		List<BlockPos> near = new ArrayList<>();
+		Map<BlockPos, SoundEvent> sounds = new HashMap<>();
 
-		for (GeneratorBlockEntity generator : GENERATORS) {
-			if (generator.getLevel() == client.level && generator.getBlockState().getValue(GeneratorBlock.LIT)
-					&& generator.getBlockPos().distToCenterSqr(ear) < ENGINE_RANGE * ENGINE_RANGE) {
-				near.add(generator.getBlockPos());
+		for (BlockEntity machine : MACHINES) {
+			// LIT : groupe allumé ou machine au travail.
+			if (machine.getLevel() == client.level && machine.getBlockState().getValue(GeneratorBlock.LIT)
+					&& machine.getBlockPos().distToCenterSqr(ear) < ENGINE_RANGE * ENGINE_RANGE) {
+				sounds.put(machine.getBlockPos(), machine instanceof ProcessorBlockEntity processor ? ModMachines.sound(processor.machine()) : ModEnergy.ENGINE_SOUND);
 			}
 		}
 
+		List<BlockPos> near = new ArrayList<>(sounds.keySet());
 		near.sort(Comparator.comparingDouble(pos -> pos.distToCenterSqr(ear)));
 		Set<BlockPos> wanted = new HashSet<>(near.subList(0, Math.min(MAX_ENGINES, near.size())));
 		ENGINES.values().removeIf(loop -> loop.isStopped() || !client.getSoundManager().isActive(loop));
@@ -119,7 +124,7 @@ public final class MachineSounds {
 
 		for (BlockPos pos : wanted) {
 			if (!ENGINES.containsKey(pos)) {
-				Loop loop = new Loop(ModEnergy.ENGINE_SOUND, Vec3.atCenterOf(pos));
+				Loop loop = new Loop(sounds.get(pos), Vec3.atCenterOf(pos));
 				loop.target = volume(wanted.size());
 				ENGINES.put(pos, loop);
 				client.getSoundManager().play(loop);
@@ -127,7 +132,7 @@ public final class MachineSounds {
 		}
 	}
 
-	/** Plusieurs groupes ensemble ne deviennent pas assourdissants. */
+	/** Plusieurs machines ensemble ne deviennent pas assourdissants. */
 	private static float volume(int engines) {
 		return ENGINE_VOLUME / (float) Math.sqrt(engines);
 	}

@@ -1,0 +1,10 @@
+{
+	"type": "subcraft:pressing",
+	"ingredients": [
+		{"ingredient": {"item": "subcraft:vinyl_stamper"}, "count": 1},
+		{"ingredient": {"item": "subcraft:blank_vinyl"}, "count": 1}
+	],
+	"track": "copy",
+	"duration": 200,
+	"energy": 20
+}

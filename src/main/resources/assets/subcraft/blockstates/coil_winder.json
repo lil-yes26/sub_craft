@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"facing=north": {"model": "subcraft:block/coil_winder"},
+		"facing=east": {"model": "subcraft:block/coil_winder", "y": 90},
+		"facing=south": {"model": "subcraft:block/coil_winder", "y": 180},
+		"facing=west": {"model": "subcraft:block/coil_winder", "y": 270}
+	}
+}

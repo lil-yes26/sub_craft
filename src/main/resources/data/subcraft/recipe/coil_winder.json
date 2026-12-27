@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"pattern": [
+		"IBI",
+		"RMR",
+		"PPP"
+	],
+	"key": {
+		"I": {"tag": "c:ingots/iron"},
+		"B": {"item": "subcraft:copper_coil"},
+		"R": {"item": "minecraft:redstone"},
+		"M": {"item": "subcraft:neodymium_magnet"},
+		"P": {"item": "subcraft:plywood_panel"}
+	},
+	"result": {
+		"id": "subcraft:coil_winder",
+		"count": 1
+	}
+}

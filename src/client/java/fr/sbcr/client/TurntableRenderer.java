@@ -19,6 +19,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 
 import fr.sbcr.Subcraft;
+import fr.sbcr.item.ModItems;
 import fr.sbcr.music.Track;
 import fr.sbcr.music.TurntableBlockEntity;
 
@@ -59,7 +60,7 @@ public class TurntableRenderer implements BlockEntityRenderer<TurntableBlockEnti
 			poses.translate(DISC_X, DISC_Y, DISC_Z);
 			poses.mulPose(Axis.YP.rotationDegrees(spinning ? (float) (-elapsed * DEGREES_PER_SECOND % 360) : 0));
 			disc(poses, buffers.getBuffer(RenderType.entityCutout(DISC)), DISC_RADIUS, 0, -1, light);
-			ResourceLocation label = Subcraft.id("textures/entity/turntable/" + (track == null ? "raye" : track.pattern().getSerializedName()) + ".png");
+			ResourceLocation label = Subcraft.id("textures/entity/turntable/" + (track == null ? "raye" : turntable.getVinyl().has(ModItems.PIRATE) ? "pirate" : track.pattern().getSerializedName()) + ".png");
 			disc(poses, buffers.getBuffer(RenderType.entityCutout(label)), DISC_RADIUS * 0.4F, 0.04F, track == null ? -1 : 0xFF000000 | track.color(), light);
 			poses.popPose();
 		}

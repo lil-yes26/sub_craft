@@ -115,8 +115,12 @@ public class CableBlock extends Block implements EntityBlock {
 		BlockPos next = pos.relative(direction);
 		Block block = level.getBlockState(next).getBlock();
 
-		if (block instanceof CableBlock || block instanceof MachineBlock) {
+		if (block instanceof CableBlock) {
 			return true;
+		}
+
+		if (block instanceof MachineBlock machine) {
+			return machine.takesCable(level, next, direction.getOpposite());
 		}
 
 		if (level instanceof ServerLevel server) {

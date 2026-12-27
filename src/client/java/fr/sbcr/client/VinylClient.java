@@ -20,7 +20,9 @@ public final class VinylClient {
 		// 0 : rayé ; ensuite un cinquième par motif, dans l'ordre de Track.Pattern (voir models/item/vinyl.json).
 		ItemProperties.register(ModItems.VINYL, Subcraft.id("pattern"), (stack, level, entity, seed) ->
 				VinylItem.track(stack).map(track -> (track.pattern().ordinal() + 1) / 5.0F).orElse(0.0F));
-		ColorProviderRegistry.ITEM.register((stack, layer) -> layer == 0 ? -1
-				: VinylItem.track(stack).map(track -> 0xFF000000 | track.color()).orElse(-1), ModItems.VINYL);
+		ItemProperties.register(ModItems.VINYL, Subcraft.id("pirate"), (stack, level, entity, seed) -> stack.has(ModItems.PIRATE) ? 1 : 0);
+		// La couche 1 est l'étiquette, sur le vinyle comme sur la matrice.
+		ColorProviderRegistry.ITEM.register((stack, layer) -> layer != 1 ? -1
+				: Tracks.get(stack.get(ModItems.TRACK)).map(track -> 0xFF000000 | track.color()).orElse(-1), ModItems.VINYL, ModItems.VINYL_STAMPER);
 	}
 }

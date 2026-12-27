@@ -18,6 +18,7 @@ import net.minecraft.world.level.material.PushReaction;
 
 import fr.sbcr.Subcraft;
 import fr.sbcr.energy.ModEnergy;
+import fr.sbcr.machine.ModMachines;
 import fr.sbcr.wall.SoundMeterItem;
 import fr.sbcr.wall.WallManager;
 
@@ -46,5 +47,6 @@ public final class ModMusic {
 		WallManager.init();
 		SoundMeterItem.init();
 		ModEnergy.init();
+		ModMachines.init();
 	}
 }

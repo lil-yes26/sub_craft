@@ -16,6 +16,9 @@
 		],
 		"client": [
 			"fr.sbcr.client.SubcraftClient"
+		],
+		"emi": [
+			"fr.sbcr.client.EmiIntegration"
 		]
 	},
 	"mixins": [

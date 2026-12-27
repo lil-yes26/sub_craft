@@ -10,5 +10,17 @@
 	"machine.overload": {
 		"subtitle": "subtitles.subcraft.overload",
 		"sounds": [{"name": "subcraft:machine/overload", "attenuation_distance": 24}]
+	},
+	"machine.coil_winder": {
+		"subtitle": "subtitles.subcraft.coil_winder",
+		"sounds": [{"name": "subcraft:machine/coil_winder", "attenuation_distance": 16, "volume": 0.7}]
+	},
+	"machine.vinyl_press": {
+		"subtitle": "subtitles.subcraft.vinyl_press",
+		"sounds": [{"name": "subcraft:machine/vinyl_press", "attenuation_distance": 16, "volume": 0.7}]
+	},
+	"machine.assembler": {
+		"subtitle": "subtitles.subcraft.assembler",
+		"sounds": [{"name": "subcraft:machine/assembler", "attenuation_distance": 16, "volume": 0.7}]
 	}
 }

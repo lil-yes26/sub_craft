@@ -1,0 +1,14 @@
+{
+	"type": "subcraft:assembling",
+	"ingredients": [
+		{"ingredient": {"item": "subcraft:plywood_panel"}, "count": 4},
+		{"ingredient": {"item": "subcraft:bass_driver"}, "count": 1},
+		{"ingredient": {"item": "subcraft:copper_coil"}, "count": 1}
+	],
+	"result": {
+		"id": "subcraft:mth46",
+		"count": 1
+	},
+	"duration": 300,
+	"energy": 30
+}

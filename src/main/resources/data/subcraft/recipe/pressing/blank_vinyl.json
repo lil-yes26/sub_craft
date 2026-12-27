@@ -1,0 +1,12 @@
+{
+	"type": "subcraft:pressing",
+	"ingredients": [
+		{"ingredient": {"item": "subcraft:vinyl_pellets"}, "count": 4}
+	],
+	"result": {
+		"id": "subcraft:blank_vinyl",
+		"count": 1
+	},
+	"duration": 200,
+	"energy": 20
+}

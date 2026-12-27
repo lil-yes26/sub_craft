@@ -60,7 +60,7 @@ public final class ModEnergy {
 	private ModEnergy() {
 	}
 
-	private static BlockBehaviour.Properties metal() {
+	public static BlockBehaviour.Properties metal() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3, 4).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()
 				.isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false).pushReaction(PushReaction.BLOCK);
 	}

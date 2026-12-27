@@ -14,6 +14,7 @@ import net.minecraft.util.Mth;
 
 import fr.sbcr.Subcraft;
 import fr.sbcr.energy.EnergyConfig;
+import fr.sbcr.machine.MachineConfig;
 import fr.sbcr.wall.WallConfig;
 
 /** Réglages du son, dans config/subcraft.json. Ce sont ceux du serveur qui comptent. */
@@ -39,6 +40,9 @@ public final class SoundConfig {
 
 	/** Groupes, câbles, amplis. */
 	public EnergyConfig energie = new EnergyConfig();
+
+	/** Bobineuse, presse, assembleuse. */
+	public MachineConfig machines = new MachineConfig();
 
 	public static SoundConfig get() {
 		return instance;
@@ -74,6 +78,8 @@ public final class SoundConfig {
 		mur.clamp();
 		energie = energie == null ? new EnergyConfig() : energie;
 		energie.clamp();
+		machines = machines == null ? new MachineConfig() : machines;
+		machines.clamp();
 	}
 
 	public float range(Voice voice) {

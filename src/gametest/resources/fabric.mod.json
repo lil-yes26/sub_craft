@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "subcraft-test",
+	"version": "1.0.0",
+	"name": "Essais de Subcraft",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"fr.sbcr.test.MachineTests",
+			"fr.sbcr.test.RecipeLoopTests"
+		]
+	},
+	"depends": {
+		"subcraft": "*"
+	}
+}

@@ -3,11 +3,16 @@ package fr.sbcr.item;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 
 import fr.sbcr.Subcraft;
+import fr.sbcr.machine.StamperItem;
 import fr.sbcr.music.VinylItem;
 import fr.sbcr.wall.SoundMeterItem;
 
@@ -31,7 +36,18 @@ public final class ModItems {
 	public static final DataComponentType<ResourceLocation> TRACK = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Subcraft.id("track"),
 			DataComponentType.<ResourceLocation>builder().persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());
 
+	/** Marque une copie pirate : elle ne peut pas servir d'original. */
+	public static final DataComponentType<Unit> PIRATE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Subcraft.id("pirate"),
+			DataComponentType.<Unit>builder().persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)).build());
+
+	/** Copies qu'une matrice peut encore faire. */
+	public static final DataComponentType<Integer> STAMPER_USES = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Subcraft.id("stamper_uses"),
+			DataComponentType.<Integer>builder().persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
 	public static final Item VINYL = register("vinyl", new VinylItem(new Item.Properties().stacksTo(1)));
+
+	public static final Item VINYL_PELLETS = register("vinyl_pellets", new Item.Properties());
+	public static final Item VINYL_STAMPER = register("vinyl_stamper", new StamperItem(new Item.Properties().stacksTo(1)));
 
 	public static final Item SOUND_METER = register("sound_meter", new SoundMeterItem(new Item.Properties().stacksTo(1)));
 

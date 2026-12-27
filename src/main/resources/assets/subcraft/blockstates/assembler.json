@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"facing=north": {"model": "subcraft:block/assembler"},
+		"facing=east": {"model": "subcraft:block/assembler", "y": 90},
+		"facing=south": {"model": "subcraft:block/assembler", "y": 180},
+		"facing=west": {"model": "subcraft:block/assembler", "y": 270}
+	}
+}

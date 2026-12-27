@@ -1,0 +1,15 @@
+{
+	"type": "subcraft:assembling",
+	"ingredients": [
+		{"ingredient": {"item": "subcraft:speaker_membrane"}, "count": 1},
+		{"ingredient": {"tag": "c:ingots/iron"}, "count": 2},
+		{"ingredient": {"item": "subcraft:copper_coil"}, "count": 1},
+		{"ingredient": {"item": "subcraft:neodymium_magnet"}, "count": 3}
+	],
+	"result": {
+		"id": "subcraft:bass_driver",
+		"count": 1
+	},
+	"duration": 300,
+	"energy": 30
+}

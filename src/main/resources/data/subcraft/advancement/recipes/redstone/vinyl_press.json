@@ -1,0 +1,39 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_blank_vinyl": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:blank_vinyl"}
+				]
+			}
+		},
+		"has_coil_winder": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:coil_winder"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:vinyl_press"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_blank_vinyl",
+			"has_coil_winder"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:vinyl_press"
+		]
+	}
+}

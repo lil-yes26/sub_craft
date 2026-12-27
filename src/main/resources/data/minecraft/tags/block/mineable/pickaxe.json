@@ -6,6 +6,9 @@
 		"subcraft:generator",
 		"subcraft:creative_generator",
 		"subcraft:truck_battery",
-		"subcraft:amp_rack"
+		"subcraft:amp_rack",
+		"subcraft:coil_winder",
+		"subcraft:vinyl_press",
+		"subcraft:assembler"
 	]
 }

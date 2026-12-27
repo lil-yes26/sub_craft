@@ -1,0 +1,8 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "subcraft:item/vinyl",
+		"layer1": "subcraft:item/vinyl_pirate",
+		"layer2": "subcraft:item/vinyl_pirate_marker"
+	}
+}

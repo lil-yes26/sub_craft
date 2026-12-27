@@ -1,0 +1,12 @@
+{
+	"parent": "subcraft:machine/first_machine",
+	"display": {
+		"icon": {"id": "subcraft:vinyl_press"},
+		"title": {"translate": "advancements.subcraft.first_copy.title"},
+		"description": {"translate": "advancements.subcraft.first_copy.description"},
+		"frame": "goal"
+	},
+	"criteria": {
+		"wall": {"trigger": "minecraft:impossible"}
+	}
+}

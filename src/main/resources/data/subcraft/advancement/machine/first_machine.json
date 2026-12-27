@@ -1,0 +1,12 @@
+{
+	"parent": "subcraft:energy/first_generator",
+	"display": {
+		"icon": {"id": "subcraft:coil_winder"},
+		"title": {"translate": "advancements.subcraft.first_machine.title"},
+		"description": {"translate": "advancements.subcraft.first_machine.description"},
+		"frame": "task"
+	},
+	"criteria": {
+		"wall": {"trigger": "minecraft:impossible"}
+	}
+}

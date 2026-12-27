@@ -1,0 +1,21 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"pattern": [
+		"ISI",
+		"BTB",
+		"RMR"
+	],
+	"key": {
+		"I": {"tag": "c:ingots/iron"},
+		"S": {"item": "minecraft:piston"},
+		"B": {"item": "subcraft:copper_coil"},
+		"T": {"item": "minecraft:crafting_table"},
+		"R": {"item": "minecraft:redstone"},
+		"M": {"item": "subcraft:neodymium_magnet"}
+	},
+	"result": {
+		"id": "subcraft:assembler",
+		"count": 1
+	}
+}

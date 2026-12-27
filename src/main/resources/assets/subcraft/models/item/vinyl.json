@@ -8,6 +8,7 @@
 		{"predicate": {"subcraft:pattern": 0.2}, "model": "subcraft:item/vinyl_uni"},
 		{"predicate": {"subcraft:pattern": 0.4}, "model": "subcraft:item/vinyl_spirale"},
 		{"predicate": {"subcraft:pattern": 0.6}, "model": "subcraft:item/vinyl_eclair"},
-		{"predicate": {"subcraft:pattern": 0.8}, "model": "subcraft:item/vinyl_smiley"}
+		{"predicate": {"subcraft:pattern": 0.8}, "model": "subcraft:item/vinyl_smiley"},
+		{"predicate": {"subcraft:pirate": 1}, "model": "subcraft:item/vinyl_pirate"}
 	]
 }

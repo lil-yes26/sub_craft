@@ -1,0 +1,12 @@
+{
+	"parent": "subcraft:machine/first_machine",
+	"display": {
+		"icon": {"id": "subcraft:assembler"},
+		"title": {"translate": "advancements.subcraft.full_auto.title"},
+		"description": {"translate": "advancements.subcraft.full_auto.description"},
+		"frame": "challenge"
+	},
+	"criteria": {
+		"wall": {"trigger": "minecraft:impossible"}
+	}
+}

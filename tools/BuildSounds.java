@@ -19,6 +19,9 @@ public final class BuildSounds {
 		write(folder.resolve("engine.ogg"), engine(), 0.5);
 		write(folder.resolve("trip.ogg"), trip(), 0.7);
 		write(folder.resolve("overload.ogg"), overload(), 0.4);
+		write(folder.resolve("coil_winder.ogg"), coilWinder(), 0.4);
+		write(folder.resolve("vinyl_press.ogg"), vinylPress(), 0.45);
+		write(folder.resolve("assembler.ogg"), assembler(), 0.4);
 	}
 
 	/** Petit moteur : 25 explosions par seconde. Tout a une période entière en 2 secondes, la boucle est donc invisible. */
@@ -79,6 +82,81 @@ public final class BuildSounds {
 				for (int k = 0; k < 90; k++) {
 					out[(i + k) % out.length] += force * random.nextGaussian() * Math.exp(-k / 18.0);
 				}
+			}
+		}
+
+		return out;
+	}
+
+	/** Petit moteur électrique et cliquet du fil, en boucle de 2 secondes. */
+	private static double[] coilWinder() {
+		double[] out = new double[RATE * 2];
+		Random random = new Random(16);
+
+		for (int i = 0; i < out.length; i++) {
+			double t = i / (double) RATE;
+			double turn = 1 + 0.25 * Math.sin(2 * Math.PI * 6.5 * t);
+			out[i] += turn * (0.35 * Math.sin(2 * Math.PI * 130 * t) + 0.22 * Math.sin(2 * Math.PI * 390 * t + Math.sin(2 * Math.PI * 13 * t))
+					+ 0.08 * Math.sin(2 * Math.PI * 1170 * t));
+		}
+
+		for (int click = 0; click < 26; click++) {
+			int start = click * out.length / 26;
+
+			for (int k = 0; k < 700; k++) {
+				out[(start + k) % out.length] += (click % 2 == 0 ? 0.6 : 0.4) * random.nextGaussian() * Math.exp(-k / 90.0);
+			}
+		}
+
+		return out;
+	}
+
+	/** Pompe hydraulique et fuites de vapeur, en boucle de 4 secondes. */
+	private static double[] vinylPress() {
+		double[] out = new double[RATE * 4];
+		Random random = new Random(17);
+
+		for (int i = 0; i < out.length; i++) {
+			double t = i / (double) RATE;
+			double stroke = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * 1.25 * t), 2);
+			out[i] += (0.45 + 0.4 * stroke) * (0.6 * Math.sin(2 * Math.PI * 60 * t) + 0.25 * Math.sin(2 * Math.PI * 180 * t));
+		}
+
+		for (int hiss = 0; hiss < 3; hiss++) {
+			int start = (int) (RATE * (0.5 + 1.3 * hiss));
+			double low = 0;
+
+			for (int k = 0; k < RATE; k++) {
+				double noise = random.nextGaussian();
+				low += (noise - low) * 0.3;
+				out[(start + k) % out.length] += 0.5 * (noise - low) * Math.min(1, k / 1500.0) * Math.exp(-k / (RATE * 0.18));
+			}
+		}
+
+		return out;
+	}
+
+	/** Servomoteurs qui montent et descendent, et soudures, en boucle de 4 secondes. */
+	private static double[] assembler() {
+		double[] out = new double[RATE * 4];
+		Random random = new Random(18);
+		double phase = 0;
+
+		for (int i = 0; i < out.length; i++) {
+			double t = i / (double) RATE;
+			// Fréquence moyenne entière : la phase retombe juste au bout de la boucle.
+			phase += (320 + 140 * Math.sin(2 * Math.PI * 0.75 * t)) / RATE;
+			double move = Math.pow(Math.abs(Math.cos(2 * Math.PI * 0.75 * t)), 0.7);
+			out[i] += 0.2 * Math.sin(2 * Math.PI * 100 * t) + move * (0.25 * Math.sin(2 * Math.PI * phase) + 0.1 * Math.sin(4 * Math.PI * phase));
+		}
+
+		for (int weld = 0; weld < 3; weld++) {
+			int start = (int) (RATE * (0.3 + 1.33 * weld));
+
+			for (int k = 0; k < RATE * 0.45; k++) {
+				double t = k / (double) RATE;
+				double arc = Math.signum(Math.sin(2 * Math.PI * 100 * t)) * (random.nextDouble() < 0.3 ? random.nextGaussian() : 0);
+				out[(start + k) % out.length] += 0.45 * arc * Math.min(1, k / 400.0) * Math.min(1, (0.45 - t) * 30);
 			}
 		}
 

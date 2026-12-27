@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"pattern": [
+		"III",
+		"BSB",
+		"IFI"
+	],
+	"key": {
+		"I": {"tag": "c:ingots/iron"},
+		"B": {"item": "subcraft:copper_coil"},
+		"S": {"item": "minecraft:piston"},
+		"F": {"item": "minecraft:furnace"}
+	},
+	"result": {
+		"id": "subcraft:vinyl_press",
+		"count": 1
+	}
+}
