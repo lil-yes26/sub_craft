@@ -17,6 +17,8 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
 .\gradlew.bat buildMusic  # music/bank.json + morceaux -> src/generated/resources (demande ffmpeg)
 .\gradlew.bat checkMusic  # mesure le résultat
 .\gradlew.bat checkWall   # formules de dB et groupes de caissons ; fait aussi partie de build
+.\gradlew.bat checkPower  # énergie, réseaux de câbles, coupures ; fait aussi partie de build
+.\gradlew.bat buildSounds # bruits des machines, dans src/main/resources (demande ffmpeg)
 ```
 
 « Dependency requires at least JVM runtime version 25 » veut dire que `JAVA_HOME` pointe sur un Java plus ancien.
@@ -57,7 +59,16 @@ Sources séparées : `src/main` (commun, serveur compris) et `src/client` (rendu
 | `music/RandomVinylFunction` | fonction de butin `subcraft:random_vinyl` (champ `place`) |
 | `client/TurntableAudio`, `TurntableDeck`, `TurntableSound` | sources OpenAL, calage des 3 voies, mémoire |
 | `client/TurntableRenderer`, `TurntableScreen`, `VinylClient` | vinyle et bras, interface, couleur des étiquettes |
-| `tools/` | `buildMusic` et ses exemples, hors du jar |
+| `energy/ModEnergy` | groupe, batterie, câble, ampli : blocs, menus, sons, accès `EnergyStorage.SIDED` |
+| `energy/PowerManager` | réseaux et alimentation des murs d'un monde ; relie les amplis, pose les états et les événements |
+| `energy/CableGraph`, `PowerNetwork`, `EnergyShare` | câbles reliés, échange d'un tick, partage équitable (sans dépendance au monde) |
+| `energy/WallFeed` | ordre des coupures, retour, surcharge, disjonction (sans dépendance au monde) |
+| `energy/WallSupply`, `PowerStatus` | alimentation d'un mur et sa cause |
+| `energy/MachineStorage`, `AmpStorage` | réserves, limitées par tick, compatibles avec les transactions |
+| `energy/CableBlock`, `CableGeometry` | connexions et tracé d'un câble, partagé par la visée et le rendu |
+| `energy/EnergyConfig` | réglages, partie `energie` de `config/subcraft.json`, dont la consommation par modèle |
+| `client/EnergyClient`, `MachineScreen`, `AmpRenderer`, `CableModel`, `MachineSounds` | interfaces, vumètre, câbles, moteur et grésillement |
+| `tools/` | `buildMusic` et ses exemples, `buildSounds`, hors du jar |
 | `client/SoundMeterClient` | jauge, fiche, contours et libellés |
 | `client/WallEffects`, `SpeakerRenderer`, `Envelope` | vibrations, poussière, caméra, d'après l'enveloppe du morceau |
 | `client/ClientConfig` | effets, dans `config/subcraft-client.json` |
@@ -89,13 +100,30 @@ Les autres parties du mod passent par `fr.sbcr.wall.SoundSystem`, côté serveur
 | `currentLevel(level, wall)` | niveau du mur à un bloc en ce moment |
 | `WALL_CHANGED`, `WALL_REMOVED` | mur créé, modifié ou relié ; mur disparu ou absorbé |
 | `MUSIC_STARTED`, `MUSIC_STOPPED` | platine lancée (ou chargée en lecture) ; arrêtée, cassée ou déchargée |
+| `supply(level, wall)` | `WallSupply` : `powered()` dit si le mur a du courant, `status()` pourquoi il joue ou non, voies actives, gains, demande |
+| `cutWall(level, wall, ticks)` | coupe un mur, même sans ampli ; suit ses caissons, oublié au redémarrage |
+| `cutAmp(level, pos, ticks)` | met un ampli hors service, gardé au redémarrage ; faux s'il n'y en a pas |
+| `turntable(level, wall)` | platine chargée du mur |
+| `setNoise(level, pos, dB)` | bruit d'une machine, compté par `levelAt` mais dans aucun mur ; 0 pour l'enlever |
+| `BREAKER_TRIPPED` | disjonction, suivie de `POWER_LOST` |
+| `POWER_LOST`, `POWER_RESTORED` | courant perdu, avec la cause ; courant revenu |
 
 `Wall` est figé : `speakers()`, `power()` (niveaux, nombres et tailles par voie, équilibre), `tier()`, `turntable()`, `full()`, `distanceTo`.
 Ne pas garder un `Wall` d'un tick à l'autre, le redemander ; son `id` change après un redémarrage.
 
 - Voie : `15 log10(somme des 10^(référence / 15))`, soit référence + 15 log10(n) pour n caissons identiques.
 - Voies et murs entre eux : addition en énergie. Équilibre : jusqu'à +3 dB. Distance : -6 dB par doublement.
-- Un nouveau caisson demande une ligne dans `SpeakerSpecs` et une dans `WallConfig.defaults()`.
+- Un nouveau caisson demande une ligne dans `SpeakerSpecs`, une dans `WallConfig.defaults()` et une dans `EnergyConfig`.
+
+## Énergie
+
+Dans l'ordre, à chaque tick : les murs disent ce qu'ils veulent à leurs amplis, les réseaux livrent, `WallFeed` décide. Les groupes passent
+avant les batteries, le surplus recharge les batteries, jamais de batterie à batterie. Les câbles ne stockent rien.
+
+- Tout transfert passe par une transaction (`EnergyStorageUtil.move`) ; `setAmount` ne sert qu'à charger une sauvegarde ou à produire.
+- `sustained` est ce que le réseau peut tenir dans la durée : une voie ne revient que si ce nombre suffit, sinon elle clignoterait.
+- Le plus ancien ampli d'un mur donne ses gains aux autres. Disjonction et réarmement valent pour tous les amplis du mur.
+- `Wall.power()` et `tier()` restent à fond ; `currentLevel` et `levelAt` tiennent compte du courant et des gains.
 
 ## Conventions
 
@@ -128,4 +156,8 @@ Ne pas garder un `Wall` d'un tick à l'autre, le redemander ; son `id` change ap
 - Un caisson qui vibre est retiré du maillage du chunk (`WallEffects.isHidden`) et dessiné par `SpeakerRenderer` : un nouveau rendu de caisson doit passer par les deux.
 - Un caisson dont le chunk est déchargé reste dans son mur tant qu'un autre est chargé : ne pas supposer que son block entity existe.
 - `SpeakerSpec` et les formules ne doivent pas toucher aux registres du jeu, sinon `checkWall` ne démarre plus.
+- `sounds.json` est écrit par `buildMusic` : les bruits des machines viennent de `tools/machine_sounds.json`. Le relancer après un changement.
+- `BlockApiCache.find` charge le chunk : toujours vérifier `isLoaded` avant.
+- Un mur sans courant garde ses portées et ses voies calées, seuls les gains passent à 0 : ne pas le retirer de la liste envoyée au client.
+- Écran, voyants et pot d'échappement : mêmes valeurs dans `AmpRenderer`, `GeneratorBlock` et les `.bbmodel`.
 - Axe du plateau et pivot du bras : mêmes valeurs dans `TurntableRenderer` et `turntable.bbmodel`. Le bras est un modèle à part.

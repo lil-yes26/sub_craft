@@ -12,7 +12,7 @@ Une étape ne commence que si on la demande.
 1. [x] Audit, matériaux, textures, recettes
 2. [x] Son : platine, vinyles, caissons audibles, synchro multijoueur
 3. [x] Mur de son : détection des caissons reliés, équilibre basse/kick/tête, dB
-4. [ ] Énergie : groupe électrogène, câbles, ampli
+4. [x] Énergie : groupe électrogène, câbles, ampli
 5. [ ] Bobineuse, presse à vinyle, assembleuse
 6. [ ] Entonnoirs et compatibilité avec d'autres mods
 7. [ ] Marteau-basse, foreuse à infrabasses, tronçonneuse Larsen
@@ -66,6 +66,15 @@ Une étape ne commence que si on la demande.
 - [x] Vibrations, poussière et caméra d'après la vraie musique ; paliers fêtés, 3 succès
 - [x] `checkWall` (dans `build`) et essais automatiques en jeu à un joueur
 - [ ] À faire par le joueur : écoute et ressenti, deux joueurs, serveur dédié avec un monde (voir `docs/mur-de-son.md`)
+
+## Détail de l'étape 4
+
+- [x] Groupe, bidon, batterie, groupe infini du créatif ; Team Reborn Energy 4.1.0 incluse dans le jar
+- [x] Câbles : tracé sur sols, murs et plafonds, réseaux en cache, 400 E/tick partagés
+- [x] Rack d'amplis : gains, vumètre, voyants, surcharge, disjonction, coupure voie par voie, `requireEnergy`
+- [x] API : alimentation d'un mur, coupures temporaires, événements ; sonomètre sur les machines ; 3 succès
+- [x] `checkPower` (dans `build`) et essais automatiques en jeu à un joueur, rechargement du monde compris
+- [ ] À faire par le joueur : écoute, deux joueurs, serveur dédié avec un monde (voir `docs/energie.md`)
 
 ## Notes pour la suite
 
