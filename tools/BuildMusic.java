@@ -41,7 +41,7 @@ import com.google.gson.JsonPrimitive;
  */
 public final class BuildMusic {
 	/** À augmenter quand le traitement change : les vinyles sont alors tous refaits. */
-	private static final String VERSION = "1";
+	private static final String VERSION = "2";
 	private static final Set<String> AUDIO = Set.of("mp3", "wav", "flac", "ogg");
 	private static final List<String> PATTERNS = List.of("uni", "spirale", "eclair", "smiley");
 	private static final Map<String, List<String>> PLACES = Map.of(
@@ -566,7 +566,8 @@ public final class BuildMusic {
 		if (Files.exists(info)) {
 			JsonObject json = JsonParser.parseString(Files.readString(info)).getAsJsonObject();
 
-			if (json.get("cle").getAsString().equals(key) && Stream.of(VOICES).allMatch(voice -> Files.exists(folder.resolve(voice + ".ogg")))) {
+			if (json.get("cle").getAsString().equals(key) && Stream.of(VOICES).allMatch(voice -> Files.exists(folder.resolve(voice + ".ogg")))
+					&& Files.exists(folder.resolve("envelope.bin"))) {
 				return new Result(json.get("echantillons").getAsInt(), json.get("lufs").getAsDouble(), json.get("crete").getAsDouble(), true, size(folder));
 			}
 		}
@@ -595,6 +596,8 @@ public final class BuildMusic {
 		encode(Dsp.decimate(voices.bass()), Dsp.RATE / Dsp.LOW_RATIO, 6, folder.resolve("bass.ogg"));
 		encode(Dsp.decimate(voices.kick()), Dsp.RATE / Dsp.LOW_RATIO, 6, folder.resolve("kick.ogg"));
 		encode(voices.head(), Dsp.RATE, 4, folder.resolve("head.ogg"));
+
+		Files.write(folder.resolve("envelope.bin"), Dsp.punches(voices.bass(), voices.kick()));
 
 		try (var channel = Channels.newChannel(Files.newOutputStream(folder.resolve("reference.f32")))) {
 			channel.write(ByteBuffer.wrap(bytes(mix)));
@@ -655,6 +658,7 @@ public final class BuildMusic {
 				sounds.add("music." + entry.id + "." + voice, event);
 			}
 
+			files.put(Path.of("assets/subcraft/envelopes/" + entry.id + ".bin"), Files.readAllBytes(cache.resolve(entry.id).resolve("envelope.bin")));
 			files.put(Path.of("data/subcraft/subcraft/track/" + entry.id + ".json"), json(track(entry, results.get(entry.id))));
 
 			if (entry.example != null && entry.json.has("recette")) {

@@ -85,7 +85,49 @@ final class Dsp {
 		return out;
 	}
 
+	/** Force des coups de chaque voie, 40 fois par seconde, un octet par valeur : d'abord toute la première voie, puis la seconde. */
+	static byte[] punches(float[]... voices) {
+		int count = Math.max(1, Math.round(voices[0].length * 40F / RATE));
+		byte[] out = new byte[count * voices.length];
+
+		for (int v = 0; v < voices.length; v++) {
+			double[] power = new double[count];
+			double[] punch = new double[count];
+			double most = 1e-9;
+
+			for (int i = 0; i < count; i++) {
+				int from = (int) ((long) i * voices[v].length / count);
+				int to = (int) ((long) (i + 1) * voices[v].length / count);
+
+				for (int k = from; k < to; k++) {
+					power[i] += voices[v][k] * voices[v][k] / (to - from);
+				}
+
+				power[i] = Math.sqrt(power[i]);
+			}
+
+			// Un coup dépasse ce qu'on entendait juste avant ; une basse tenue ne fait donc pas trembler en continu.
+			for (int i = 0; i < count; i++) {
+				double before = 0;
+
+				for (int k = 1; k <= 16; k++) {
+					before += power[Math.floorMod(i - k, count)] / 16;
+				}
+
+				punch[i] = Math.max(0, power[i] - 0.7 * before);
+				most = Math.max(most, punch[i]);
+			}
+
+			for (int i = 0; i < count; i++) {
+				out[v * count + i] = (byte) Math.round(255 * punch[i] / most);
+			}
+		}
+
+		return out;
+	}
+
 	static double peak(float[] signal) {
+
 		double peak = 0;
 
 		for (float value : signal) {

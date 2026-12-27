@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
@@ -43,8 +44,9 @@ public class SpeakerModel extends ForwardingBakedModel {
 
 	@Override
 	public void emitBlockQuads(BlockAndTintGetter level, BlockState state, BlockPos pos, Supplier<RandomSource> random, RenderContext context) {
-		if (!(state.getBlock() instanceof SpeakerBlock block) || !block.isMain(state)) {
-			return;
+		if (!(state.getBlock() instanceof SpeakerBlock block) || !block.isMain(state)
+				|| !(level instanceof ClientLevel) && WallEffects.isHidden(pos)) {
+			return; // Un caisson qui vibre est dessiné par SpeakerRenderer, avec le monde lui-même et non un morceau de chunk.
 		}
 
 		Offset offset = level.getBlockEntityRenderData(pos) instanceof Offset data ? data : Offset.NONE;

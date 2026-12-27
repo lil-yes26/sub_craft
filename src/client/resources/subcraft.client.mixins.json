@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"BlockElementDeserializerMixin",
+		"CameraShakeMixin",
 		"ChannelAccessor",
 		"ChannelHandleAccessor",
 		"ExampleClientMixin",

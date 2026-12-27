@@ -1,0 +1,12 @@
+{
+	"parent": "subcraft:wall/first_wall",
+	"display": {
+		"icon": {"id": "subcraft:sound_meter"},
+		"title": {"translate": "advancements.subcraft.balanced_wall.title"},
+		"description": {"translate": "advancements.subcraft.balanced_wall.description"},
+		"frame": "goal"
+	},
+	"criteria": {
+		"wall": {"trigger": "minecraft:impossible"}
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"parent": "subcraft:wall/balanced_wall",
+	"display": {
+		"icon": {"id": "subcraft:turntable"},
+		"title": {"translate": "advancements.subcraft.teknival.title"},
+		"description": {"translate": "advancements.subcraft.teknival.description"},
+		"frame": "challenge"
+	},
+	"criteria": {
+		"wall": {"trigger": "minecraft:impossible"}
+	}
+}

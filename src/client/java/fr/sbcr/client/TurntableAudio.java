@@ -1,5 +1,6 @@
 package fr.sbcr.client;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
@@ -83,11 +84,17 @@ public final class TurntableAudio {
 			}
 		}
 
+		WallEffects.tick(client);
+
 		if (ticks % 20 == 0) {
 			forgetUnused();
 		}
 
 		pauseGameMusic(client);
+	}
+
+	static Collection<TurntableDeck> decks() {
+		return DECKS.values();
 	}
 
 	static boolean canPlay(Minecraft client) {

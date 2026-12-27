@@ -66,6 +66,7 @@ public final class WallManager {
 		ServerTickEvents.END_WORLD_TICK.register(level -> of(level).tick());
 		ServerWorldEvents.UNLOAD.register((server, level) -> LEVELS.remove(level));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LEVELS.clear());
+		WallMilestones.init();
 	}
 
 	private static WallConfig config() {

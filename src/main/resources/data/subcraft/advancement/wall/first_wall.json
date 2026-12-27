@@ -1,0 +1,12 @@
+{
+	"display": {
+		"icon": {"id": "subcraft:mhb_4818"},
+		"title": {"translate": "advancements.subcraft.first_wall.title"},
+		"description": {"translate": "advancements.subcraft.first_wall.description"},
+		"background": "minecraft:textures/block/deepslate_tiles.png",
+		"frame": "task"
+	},
+	"criteria": {
+		"wall": {"trigger": "minecraft:impossible"}
+	}
+}

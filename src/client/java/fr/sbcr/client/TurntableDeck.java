@@ -77,6 +77,13 @@ final class TurntableDeck {
 		return started && sync.aligned && Math.max(volumes[0], Math.max(volumes[1], volumes[2])) > 0.01F;
 	}
 
+	/** Force du coup en cours, de 0 à 1, d'après le vrai morceau ; 0 si la voie est coupée ou ne s'entend pas. */
+	float punch(Voice voice) {
+		Track data = turntable.track().orElse(null);
+		return data == null || track == null || !isHeard() || turntable.isMuted(voice) ? 0
+				: Envelope.of(track).at(turntable.elapsed() % data.length() / data.length(), voice);
+	}
+
 	void stop() {
 		if (started) {
 			for (TurntableSound sound : sounds) {
