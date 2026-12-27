@@ -17,8 +17,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 
 import fr.sbcr.block.SpeakerBlock;
+import fr.sbcr.energy.CableBlock;
+import fr.sbcr.energy.MachineBlock;
+import fr.sbcr.energy.NetworkSheetPayload;
 import fr.sbcr.item.ModItems;
 
 /** Sonomètre : le serveur mesure et envoie, le client ne fait qu'afficher. */
@@ -55,7 +59,17 @@ public class SoundMeterItem extends Item {
 	public InteractionResult useOn(UseOnContext context) {
 		Level level = context.getLevel();
 
-		if (!(level.getBlockState(context.getClickedPos()).getBlock() instanceof SpeakerBlock)) {
+		Block block = level.getBlockState(context.getClickedPos()).getBlock();
+
+		if (block instanceof CableBlock || block instanceof MachineBlock) {
+			if (level instanceof ServerLevel server && context.getPlayer() instanceof ServerPlayer player) {
+				ServerPlayNetworking.send(player, NetworkSheetPayload.of(server, context.getClickedPos()));
+			}
+
+			return InteractionResult.sidedSuccess(level.isClientSide);
+		}
+
+		if (!(block instanceof SpeakerBlock)) {
 			return InteractionResult.PASS;
 		}
 

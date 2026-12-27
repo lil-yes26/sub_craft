@@ -12,6 +12,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import fr.sbcr.block.SpeakerBlock;
+import fr.sbcr.energy.AmpBlockEntity;
+import fr.sbcr.energy.PowerManager;
+import fr.sbcr.energy.PowerStatus;
+import fr.sbcr.energy.WallSupply;
 import fr.sbcr.music.TurntableBlockEntity;
 
 /**
@@ -47,8 +51,44 @@ public final class SoundSystem {
 		}
 	});
 
-	@FunctionalInterface
-	public interface WallChanged {
+/** Les amplis d'un mur ont disjoncté. */
+public static final Event<BreakerTripped> BREAKER_TRIPPED = EventFactory.createArrayBacked(BreakerTripped.class, listeners -> (level, wall) -> {
+	for (BreakerTripped listener : listeners) {
+		listener.onBreakerTripped(level, wall);
+	}
+});
+
+/** Un mur alimenté ne l'est plus, pour n'importe quelle cause, disjonction comprise. */
+public static final Event<PowerLost> POWER_LOST = EventFactory.createArrayBacked(PowerLost.class, listeners -> (level, wall, status) -> {
+	for (PowerLost listener : listeners) {
+		listener.onPowerLost(level, wall, status);
+	}
+});
+
+/** Le courant est revenu dans un mur. */
+public static final Event<PowerRestored> POWER_RESTORED = EventFactory.createArrayBacked(PowerRestored.class, listeners -> (level, wall) -> {
+	for (PowerRestored listener : listeners) {
+		listener.onPowerRestored(level, wall);
+	}
+});
+
+@FunctionalInterface
+public interface BreakerTripped {
+	void onBreakerTripped(ServerLevel level, Wall wall);
+}
+
+@FunctionalInterface
+public interface PowerLost {
+	void onPowerLost(ServerLevel level, Wall wall, PowerStatus status);
+}
+
+@FunctionalInterface
+public interface PowerRestored {
+	void onPowerRestored(ServerLevel level, Wall wall);
+}
+
+@FunctionalInterface
+public interface WallChanged {
 		void onWallChanged(ServerLevel level, Wall wall);
 	}
 
@@ -70,7 +110,7 @@ public final class SoundSystem {
 	private SoundSystem() {
 	}
 
-	/** Niveau de toute la musique jouée, en dB, à cette position ; {@link Decibels#SILENCE} s'il n'y en a pas. */
+	/** Niveau de toute la musique jouée et des machines bruyantes, en dB, à cette position ; {@link Decibels#SILENCE} s'il n'y a rien. */
 	public static double levelAt(ServerLevel level, Vec3 position) {
 		return WallManager.of(level).levelAt(position);
 	}
@@ -91,7 +131,39 @@ public final class SoundSystem {
 		return WallManager.of(level).walls(turntable);
 	}
 
-	/** Niveau d'un mur à un bloc en ce moment, volume et voies coupées compris. */
+/** Platine qui alimente un mur, si elle est chargée. */
+public static Optional<TurntableBlockEntity> turntable(ServerLevel level, Wall wall) {
+	return WallManager.of(level).turntable(wall);
+}
+
+/** Bruit d'une machine, hors de tout mur : niveau à un bloc en dB, 0 pour l'enlever. À refaire au chargement de la machine. */
+public static void setNoise(ServerLevel level, BlockPos pos, double decibels) {
+	WallManager.of(level).setNoise(pos, decibels);
+}
+
+// ---- énergie ----
+
+/** Alimentation d'un mur : powered() dit s'il a du courant, status() pourquoi il joue ou non. */
+public static WallSupply supply(ServerLevel level, Wall wall) {
+	return PowerManager.of(level).supply(wall);
+}
+
+/** Coupe un mur pendant ce nombre de ticks, même sans ampli. Une seconde coupure prolonge la première. Oublié au redémarrage. */
+public static void cutWall(ServerLevel level, Wall wall, int ticks) {
+	PowerManager.of(level).cut(wall, ticks);
+}
+
+/** Met un ampli hors service pendant ce nombre de ticks, gardé au redémarrage. Faux s'il n'y a pas d'ampli ici. */
+public static boolean cutAmp(ServerLevel level, BlockPos pos, int ticks) {
+	if (level.getBlockEntity(pos) instanceof AmpBlockEntity amp) {
+		amp.cut(ticks);
+		return true;
+	}
+
+	return false;
+}
+
+/** Niveau d'un mur à un bloc en ce moment : volume, voies coupées, gains et courant compris. */
 	public static double currentLevel(ServerLevel level, Wall wall) {
 		return WallManager.of(level).current(wall).total();
 	}

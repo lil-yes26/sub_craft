@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 import fr.sbcr.block.SpeakerBlock;
 import fr.sbcr.block.SpeakerBlockEntity;
+import fr.sbcr.energy.WallSupply;
 import fr.sbcr.music.SoundConfig;
 import fr.sbcr.music.SyncPayload;
 import fr.sbcr.music.TurntableBlockEntity;
@@ -53,6 +54,8 @@ public final class WallManager {
 	/** Triées par position, pour que le choix soit stable en cas d'égalité. */
 	private final Map<BlockPos, TurntableBlockEntity> turntables = new TreeMap<>();
 	private final Set<BlockPos> playing = new HashSet<>();
+	/** Machines bruyantes, hors des murs. */
+	private final Map<BlockPos, Double> noises = new HashMap<>();
 	private boolean relink;
 
 	private WallManager(ServerLevel level) {
@@ -320,13 +323,36 @@ public final class WallManager {
 	WallPower current(Wall wall) {
 		TurntableBlockEntity turntable = wall.turntable().map(turntables::get).orElse(null);
 		double volume = turntable == null || !turntable.isPlaying() ? Decibels.SILENCE : Decibels.volume(turntable.getVolume());
-		WallPower power = volume == Decibels.SILENCE ? WallPower.of(List.of(), config()) : WallPower.of(wall.specs(), turntable.getMuted(), config());
+		WallPower power = volume == Decibels.SILENCE ? WallPower.of(List.of(), config()) : audible(wall, turntable);
 		return new WallPower(power.bass() + volume, power.kick() + volume, power.head() + volume, power.counts(), power.sizes(), power.balance(),
 				power.total() + volume);
 	}
 
+	/** Voies coupées sur la platine ou privées de courant, et gains des amplis. */
+	private WallPower audible(Wall wall, TurntableBlockEntity turntable) {
+		WallSupply supply = SoundSystem.supply(level, wall);
+		return WallPower.of(wall.specs(), turntable.getMuted() | ~supply.active() & 7, supply.gains(), config());
+	}
+
+	Optional<TurntableBlockEntity> turntable(Wall wall) {
+		return wall.turntable().map(turntables::get);
+	}
+
+	/** @param level niveau à un bloc, en dB ; 0 pour l'enlever */
+	void setNoise(BlockPos pos, double level) {
+		if (level > 0) {
+			noises.put(pos.immutable(), level);
+		} else {
+			noises.remove(pos);
+		}
+	}
+
 	double levelAt(Vec3 position) {
 		double energy = 0;
+
+		for (Map.Entry<BlockPos, Double> noise : noises.entrySet()) {
+			energy += Math.pow(10, Decibels.atDistance(noise.getValue(), Math.sqrt(noise.getKey().distToCenterSqr(position))) / 10);
+		}
 
 		for (Wall wall : walls.values()) {
 			if (wall.turntable().isEmpty() || !playing(wall)) {
@@ -360,15 +386,17 @@ public final class WallManager {
 		SoundConfig sound = SoundConfig.get();
 		double volume = Decibels.volume(turntable.getVolume());
 		return manager.walls(turntable.getBlockPos()).stream().map(wall -> {
-			WallPower audible = WallPower.of(wall.specs(), turntable.getMuted(), config());
+			WallSupply supply = SoundSystem.supply(server, wall);
+			WallPower audible = manager.audible(wall, turntable);
 			float[] gains = new float[3];
 			float[] ranges = new float[3];
 			Set<BlockPos>[] speakers = new Set[] {new LinkedHashSet<>(), new LinkedHashSet<>(), new LinkedHashSet<>()};
 			wall.speakers().forEach(speaker -> speakers[speaker.spec().voice().ordinal()].add(speaker.pos()));
 
 			for (Voice voice : Voice.ALL) {
-				double level = wall.power().level(voice) + audible.bonus(config()) + volume;
-				gains[voice.ordinal()] = Decibels.gain(level, config()) * sound.volume(voice);
+				double level = wall.power().level(voice) + audible.bonus(config()) + volume + Decibels.volume(supply.gain(voice));
+				// Sans courant, la portée reste : la voie se tait mais reste calée.
+				gains[voice.ordinal()] = supply.isActive(voice) ? Decibels.gain(level, config()) * sound.volume(voice) : 0;
 				ranges[voice.ordinal()] = Decibels.range(level, sound.range(voice), config());
 			}
 
@@ -379,7 +407,7 @@ public final class WallManager {
 			}
 
 			return new WallSound(wall.id(), (float) (audible.total() + volume), (float) (audible.bass() + audible.bonus(config()) + volume),
-					Tier.of(audible.total() + volume, config()), gains, ranges, positions);
+					Tier.of(audible.total() + volume, config()), supply.status(), gains, ranges, positions);
 		});
 	}
 

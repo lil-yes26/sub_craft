@@ -35,6 +35,9 @@ public final class ModItems {
 
 	public static final Item SOUND_METER = register("sound_meter", new SoundMeterItem(new Item.Properties().stacksTo(1)));
 
+	/** Durée réglable, voir {@link fr.sbcr.energy.EnergyConfig}. */
+	public static final Item FUEL_CAN = register("fuel_can", new Item.Properties().stacksTo(16));
+
 	private ModItems() {
 	}
 

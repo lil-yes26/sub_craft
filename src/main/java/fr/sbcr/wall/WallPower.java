@@ -20,19 +20,24 @@ public record WallPower(double bass, double kick, double head, int[] counts, dou
 
 	/** @param muted voies coupées, un bit par voie : elles ne comptent ni dans le niveau, ni dans l'équilibre */
 	public static WallPower of(Collection<SpeakerSpec> speakers, int muted, WallConfig config) {
+		return of(speakers, muted, new float[] {1, 1, 1}, config);
+	}
+
+	/** @param gains gains des amplis, de 0 à 1 : ils changent le niveau de chaque voie et sa place dans l'équilibre */
+	public static WallPower of(Collection<SpeakerSpec> speakers, int muted, float[] gains, WallConfig config) {
 		double[] levels = new double[3];
 		int[] counts = new int[3];
 		double[] sizes = new double[3];
 
 		for (SpeakerSpec speaker : speakers) {
-			if ((muted & speaker.voice().bit()) == 0) {
+			if ((muted & speaker.voice().bit()) == 0 && gains[speaker.voice().ordinal()] > 0) {
 				counts[speaker.voice().ordinal()]++;
-				sizes[speaker.voice().ordinal()] += speaker.size();
+				sizes[speaker.voice().ordinal()] += speaker.size() * gains[speaker.voice().ordinal()];
 			}
 		}
 
 		for (Voice voice : Voice.ALL) {
-			levels[voice.ordinal()] = counts[voice.ordinal()] == 0 ? Decibels.SILENCE : Decibels.voice(speakers, voice, config);
+			levels[voice.ordinal()] = counts[voice.ordinal()] == 0 ? Decibels.SILENCE : Decibels.voice(speakers, voice, config) + Decibels.volume(gains[voice.ordinal()]);
 		}
 
 		double balance = Decibels.balance(sizes[0], sizes[1], sizes[2], config);

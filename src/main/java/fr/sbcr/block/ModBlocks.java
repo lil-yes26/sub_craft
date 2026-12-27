@@ -22,6 +22,7 @@ import net.minecraft.world.level.material.PushReaction;
 
 import fr.sbcr.Subcraft;
 import fr.sbcr.block.SpeakerGeometry.Box;
+import fr.sbcr.energy.ModEnergy;
 import fr.sbcr.item.ModItems;
 import fr.sbcr.music.ModMusic;
 import fr.sbcr.music.Track;
@@ -65,6 +66,12 @@ public final class ModBlocks {
 						output.accept(MT_130);
 						output.accept(T3V);
 						output.accept(ModMusic.TURNTABLE);
+						output.accept(ModEnergy.AMP_RACK);
+						output.accept(ModEnergy.GENERATOR);
+						output.accept(ModItems.FUEL_CAN);
+						output.accept(ModEnergy.TRUCK_BATTERY);
+						output.accept(ModEnergy.POWER_CABLE);
+						output.accept(ModEnergy.CREATIVE_GENERATOR);
 						output.accept(ModItems.SOUND_METER);
 						output.accept(NEODYMIUM_ORE);
 						output.accept(DEEPSLATE_NEODYMIUM_ORE);

@@ -13,6 +13,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Mth;
 
 import fr.sbcr.Subcraft;
+import fr.sbcr.energy.EnergyConfig;
 import fr.sbcr.wall.WallConfig;
 
 /** Réglages du son, dans config/subcraft.json. Ce sont ceux du serveur qui comptent. */
@@ -35,6 +36,9 @@ public final class SoundConfig {
 
 	/** Détection et puissance des murs. */
 	public WallConfig mur = new WallConfig();
+
+	/** Groupes, câbles, amplis. */
+	public EnergyConfig energie = new EnergyConfig();
 
 	public static SoundConfig get() {
 		return instance;
@@ -68,6 +72,8 @@ public final class SoundConfig {
 		volume_casque = Mth.clamp(volume_casque, 0, 1);
 		mur = mur == null ? new WallConfig() : mur;
 		mur.clamp();
+		energie = energie == null ? new EnergyConfig() : energie;
+		energie.clamp();
 	}
 
 	public float range(Voice voice) {

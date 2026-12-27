@@ -3,6 +3,7 @@ package fr.sbcr.wall;
 import java.util.List;
 
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -15,7 +16,7 @@ import fr.sbcr.Subcraft;
 import fr.sbcr.music.SoundConfig;
 
 /** Paliers fêtés une seule fois par mur, succès, et avertissement quand un mur est complet. */
-final class WallMilestones {
+public final class WallMilestones {
 	/** Les joueurs à cette distance du mur sont concernés, en blocs. */
 	private static final double NEAR = 32;
 
@@ -40,11 +41,11 @@ final class WallMilestones {
 		}
 
 		if (wall.speakers().size() >= 2) {
-			players.forEach(player -> award(player, "first_wall"));
+			players.forEach(player -> award(player, "wall/first_wall"));
 		}
 
 		if (wall.power().balance() >= 90) {
-			players.forEach(player -> award(player, "balanced_wall"));
+			players.forEach(player -> award(player, "wall/balanced_wall"));
 		}
 
 		Tier before = WallManager.of(level).reached(wall);
@@ -55,7 +56,7 @@ final class WallMilestones {
 		}
 
 		if (wall.tier() == Tier.TEKNIVAL) {
-			players.forEach(player -> award(player, "teknival"));
+			players.forEach(player -> award(player, "wall/teknival"));
 		}
 	}
 
@@ -80,8 +81,19 @@ final class WallMilestones {
 				0.6F, 0.8F + 0.1F * wall.tier().ordinal());
 	}
 
+	/** Donne un succès aux joueurs près d'un mur. */
+	public static void award(ServerLevel level, Wall wall, String name) {
+		level.players().stream().filter(player -> !player.isSpectator() && wall.distanceTo(player.position(), null) <= NEAR).forEach(player -> award(player, name));
+	}
+
+	/** Donne un succès aux joueurs près d'une machine. */
+	public static void award(ServerLevel level, BlockPos pos, String name) {
+		level.players().stream().filter(player -> !player.isSpectator() && pos.distToCenterSqr(player.position()) <= NEAR * NEAR)
+				.forEach(player -> award(player, name));
+	}
+
 	private static void award(ServerPlayer player, String name) {
-		AdvancementHolder advancement = player.server.getAdvancements().get(Subcraft.id("wall/" + name));
+		AdvancementHolder advancement = player.server.getAdvancements().get(Subcraft.id(name));
 
 		if (advancement != null) {
 			player.getAdvancements().award(advancement, "wall");

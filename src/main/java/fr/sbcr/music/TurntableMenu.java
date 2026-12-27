@@ -2,11 +2,14 @@ package fr.sbcr.music;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+
+import fr.sbcr.wall.SoundSystem;
 
 /**
  * Interface de la platine, sans case. Les boutons passent par le paquet du jeu : avant clickMenuButton, il vérifie déjà que ce
@@ -52,6 +55,10 @@ public class TurntableMenu extends AbstractContainerMenu {
 			if (!turntable.toggle()) {
 				player.displayClientMessage(Component.translatable(turntable.getVinyl().isEmpty() ? "message.subcraft.no_vinyl"
 						: "message.subcraft.scratched"), true);
+			} else if (turntable.isPlaying() && player.level() instanceof ServerLevel level) {
+				// Un mur qui se tait dit pourquoi.
+				SoundSystem.walls(level, turntable.getBlockPos()).stream().map(wall -> SoundSystem.supply(level, wall).status())
+						.filter(status -> !status.canPlay()).findFirst().ifPresent(status -> player.displayClientMessage(status.title(), true));
 			}
 		} else if (button >= VOICES && button < VOICES + Voice.ALL.length) {
 			turntable.toggleMute(Voice.ALL[button - VOICES]);

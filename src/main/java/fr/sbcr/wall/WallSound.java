@@ -7,16 +7,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongArrayTag;
 
+import fr.sbcr.energy.PowerStatus;
 import fr.sbcr.music.Voice;
 
 /**
  * Ce qu'un client doit savoir d'un mur pour le faire entendre et vibrer. Tout est calculé par le serveur.
  *
  * @param level niveau à un bloc, volume et voies coupées compris ; bassLevel est celui de la basse seule
+ * @param status alimentation ; le mur ne joue que si status.canPlay()
  * @param gains volume de chaque voie, avant coupure ; ranges : portée en blocs
  * @param speakers cases principales des caissons, par voie
  */
-public record WallSound(int id, float level, float bassLevel, Tier tier, float[] gains, float[] ranges, List<List<BlockPos>> speakers) {
+public record WallSound(int id, float level, float bassLevel, Tier tier, PowerStatus status, float[] gains, float[] ranges, List<List<BlockPos>> speakers) {
 	public List<BlockPos> speakers(Voice voice) {
 		return speakers.get(voice.ordinal());
 	}
@@ -27,6 +29,7 @@ public record WallSound(int id, float level, float bassLevel, Tier tier, float[]
 		tag.putFloat("level", level);
 		tag.putFloat("bass_level", bassLevel);
 		tag.putByte("tier", (byte) tier.ordinal());
+		tag.putByte("status", (byte) status.ordinal());
 
 		for (Voice voice : Voice.ALL) {
 			String name = voice.getSerializedName();
@@ -56,7 +59,7 @@ public record WallSound(int id, float level, float bassLevel, Tier tier, float[]
 			speakers.add(List.copyOf(positions));
 		}
 
-		return new WallSound(tag.getInt("id"), tag.getFloat("level"), tag.getFloat("bass_level"), Tier.byOrdinal(tag.getByte("tier")), gains, ranges,
-				List.copyOf(speakers));
+		return new WallSound(tag.getInt("id"), tag.getFloat("level"), tag.getFloat("bass_level"), Tier.byOrdinal(tag.getByte("tier")),
+				PowerStatus.byOrdinal(tag.getByte("status")), gains, ranges, List.copyOf(speakers));
 	}
 }

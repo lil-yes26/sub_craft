@@ -4,6 +4,11 @@ plugins {
 }
 
 repositories {
+	// Team Reborn Energy.
+	maven {
+		url = "https://maven.fabricmc.net/"
+	}
+
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
@@ -59,6 +64,9 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
+	// Énergie commune aux mods Fabric, incluse dans le jar.
+	modApi include("teamreborn:energy:${project.energy_version}")
+
 	// Déjà utilisé par Minecraft ; ici seulement pour les outils de musique.
 	toolsImplementation "com.google.code.gson:gson:2.10.1"
 }
@@ -97,16 +105,32 @@ tasks.register("checkWall", JavaExec) {
 	workingDir = temporaryDir
 }
 
+tasks.register("checkPower", JavaExec) {
+	group = "subcraft"
+	description = "Vérifie le partage de l'énergie, les réseaux de câbles et les coupures."
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = "fr.sbcr.energy.PowerCheck"
+	workingDir = temporaryDir
+}
+
+tasks.register("buildSounds", JavaExec) {
+	group = "subcraft"
+	description = "Fabrique les bruits des machines."
+	classpath = sourceSets.tools.runtimeClasspath
+	mainClass = "BuildSounds"
+	args projectDir.absolutePath
+}
+
 tasks.named("test") {
-	// Nos contrôles sont de simples programmes : checkWall.
+	// Nos contrôles sont de simples programmes : checkWall et checkPower.
 	failOnNoDiscoveredTests = false
 }
 
 tasks.named("check") {
-	dependsOn "checkWall"
+	dependsOn "checkWall", "checkPower"
 }
 
-tasks.withType(JavaExec).matching { it.name in ["buildMusic", "checkMusic", "checkWall"] }.configureEach {
+tasks.withType(JavaExec).matching { it.name in ["buildMusic", "checkMusic", "checkWall", "checkPower", "buildSounds"] }.configureEach {
 	jvmArgs "-Xmx2G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"
 }
 

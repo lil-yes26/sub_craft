@@ -17,6 +17,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 import fr.sbcr.Subcraft;
+import fr.sbcr.energy.ModEnergy;
 import fr.sbcr.wall.SoundMeterItem;
 import fr.sbcr.wall.WallManager;
 
@@ -44,5 +45,6 @@ public final class ModMusic {
 		SubcraftCommand.init();
 		WallManager.init();
 		SoundMeterItem.init();
+		ModEnergy.init();
 	}
 }
