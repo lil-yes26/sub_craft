@@ -65,6 +65,7 @@ public final class ModBlocks {
 						output.accept(MT_130);
 						output.accept(T3V);
 						output.accept(ModMusic.TURNTABLE);
+						output.accept(ModItems.SOUND_METER);
 						output.accept(NEODYMIUM_ORE);
 						output.accept(DEEPSLATE_NEODYMIUM_ORE);
 						output.accept(ModItems.RAW_NEODYMIUM);

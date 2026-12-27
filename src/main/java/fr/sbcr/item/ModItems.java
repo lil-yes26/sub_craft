@@ -9,6 +9,7 @@ import net.minecraft.world.item.Rarity;
 
 import fr.sbcr.Subcraft;
 import fr.sbcr.music.VinylItem;
+import fr.sbcr.wall.SoundMeterItem;
 
 /** Matériaux et composants des sound systems. */
 public final class ModItems {
@@ -31,6 +32,8 @@ public final class ModItems {
 			DataComponentType.<ResourceLocation>builder().persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).build());
 
 	public static final Item VINYL = register("vinyl", new VinylItem(new Item.Properties().stacksTo(1)));
+
+	public static final Item SOUND_METER = register("sound_meter", new SoundMeterItem(new Item.Properties().stacksTo(1)));
 
 	private ModItems() {
 	}

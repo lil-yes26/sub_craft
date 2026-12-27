@@ -93,6 +93,8 @@ tasks.register("checkWall", JavaExec) {
 	description = "Vérifie les formules de dB et les groupes de caissons."
 	classpath = sourceSets.test.runtimeClasspath
 	mainClass = "fr.sbcr.wall.WallCheck"
+	// Le jeu écrit un dossier logs là où on le lance.
+	workingDir = temporaryDir
 }
 
 tasks.named("test") {

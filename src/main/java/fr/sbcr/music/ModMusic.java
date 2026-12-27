@@ -17,6 +17,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 import fr.sbcr.Subcraft;
+import fr.sbcr.wall.SoundMeterItem;
 import fr.sbcr.wall.WallManager;
 
 /** Platine et tout ce qui fait sonner les caissons. */
@@ -42,5 +43,6 @@ public final class ModMusic {
 		RandomVinylFunction.init();
 		SubcraftCommand.init();
 		WallManager.init();
+		SoundMeterItem.init();
 	}
 }

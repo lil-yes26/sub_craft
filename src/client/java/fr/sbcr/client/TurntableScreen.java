@@ -139,8 +139,8 @@ public class TurntableScreen extends AbstractContainerScreen<TurntableMenu> {
 		double now = Decibels.add(turntable.getWalls().stream().mapToDouble(WallSound::level).toArray());
 		Tier tier = Tier.byOrdinal(turntable.getTier());
 		centered(graphics, turntable.isPlaying() && now != Decibels.SILENCE
-				? Component.translatable("gui.subcraft.level", Math.round(now), Math.round(turntable.getMaximum()))
-				: Component.translatable("gui.subcraft.maximum", Math.round(turntable.getMaximum())), 122, TEXT);
+				? Component.translatable("gui.subcraft.level", Decibels.shown(now), Decibels.shown(turntable.getMaximum()))
+				: Component.translatable("gui.subcraft.maximum", Decibels.shown(turntable.getMaximum())), 122, TEXT);
 		centered(graphics, Component.translatable("gui.subcraft.tier", tier.title(), Math.round(turntable.getBalance())), 134, DIM);
 	}
 

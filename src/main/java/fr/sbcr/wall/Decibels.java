@@ -61,6 +61,11 @@ public final class Decibels {
 		return level - 20 * Math.log10(Math.max(1, blocks));
 	}
 
+	/** Nombre à afficher : arrondi vers le bas, pour ne jamais annoncer un palier avant de l'atteindre. */
+	public static int shown(double level) {
+		return (int) Math.floor(level + 1.0E-4);
+	}
+
 	/** Volume de la source audio, de 0 au plafond. */
 	public static float gain(double level, WallConfig config) {
 		if (level == SILENCE) {

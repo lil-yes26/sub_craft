@@ -15,6 +15,7 @@ public final class MusicClient {
 
 	public static void init() {
 		VinylClient.init();
+		SoundMeterClient.init();
 		TurntableRenderer.loadModel();
 		TurntableAudio.init();
 		BlockRenderLayerMap.INSTANCE.putBlock(ModMusic.TURNTABLE, RenderType.cutout());
