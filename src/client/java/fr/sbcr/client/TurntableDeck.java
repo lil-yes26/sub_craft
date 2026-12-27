@@ -1,7 +1,9 @@
 package fr.sbcr.client;
 
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.lwjgl.openal.AL10;
@@ -12,18 +14,21 @@ import com.mojang.blaze3d.audio.Channel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.sounds.ChannelAccess;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import fr.sbcr.block.SpeakerBlock;
 import fr.sbcr.client.mixin.ChannelAccessor;
 import fr.sbcr.client.mixin.ChannelHandleAccessor;
 import fr.sbcr.item.ModItems;
 import fr.sbcr.music.MusicClock;
-import fr.sbcr.music.SoundConfig;
 import fr.sbcr.music.Track;
 import fr.sbcr.music.TurntableBlockEntity;
 import fr.sbcr.music.Voice;
+import fr.sbcr.wall.WallSound;
 
 /**
  * Son d'une platine : trois sources, une par voie, qui jouent la même boucle au même endroit. Une voie coupée ou sans caisson
@@ -44,6 +49,10 @@ final class TurntableDeck {
 	private int session;
 	private int retry;
 	private boolean started;
+	private int age;
+	private int centersAge;
+	private List<WallSound> centersOf;
+	private final Map<WallSound, List<List<Vec3>>> centers = new IdentityHashMap<>();
 
 	/** Écrits par le fil du son. Un nouvel objet à chaque lancement : un message en retard ne touche pas la lecture suivante. */
 	private static final class Sync {
@@ -79,6 +88,7 @@ final class TurntableDeck {
 	}
 
 	void tick(Minecraft client) {
+		age++;
 		Track data = turntable.track().orElse(null);
 		ResourceLocation id = turntable.getVinyl().get(ModItems.TRACK);
 
@@ -115,9 +125,9 @@ final class TurntableDeck {
 		Vec3 ear = TurntableAudio.ear(client);
 
 		for (Voice voice : Voice.ALL) {
-			Vec3 source = nearest(voice, ear);
+			Source source = loudest(voice, ear);
 
-			if (source != null && source.distanceTo(ear) < range(voice) + (started ? 6 : 3)) {
+			if (source != null && source.position.distanceTo(ear) < source.range + (started ? 6 : 3)) {
 				return true;
 			}
 		}
@@ -126,29 +136,67 @@ final class TurntableDeck {
 	}
 
 	private boolean isHeadphone() {
-		return turntable.getSpeakers().isEmpty();
+		return turntable.getWalls().isEmpty();
 	}
 
-	private float range(Voice voice) {
-		SoundConfig config = turntable.getConfig();
-		return isHeadphone() ? config.portee_casque : config.range(voice);
+	/** Endroit d'où une voie s'entend le mieux. */
+	private record Source(Vec3 position, float gain, float range) {
+		float heard(Vec3 ear) {
+			return gain * falloff(position.distanceTo(ear), range);
+		}
 	}
 
-	/** Caisson de cette voie le plus proche ; la platine elle-même au casque ; null si la voie est muette. */
-	private Vec3 nearest(Voice voice, Vec3 ear) {
+	/** Caisson le plus proche du mur qui s'entend le mieux ; la platine elle-même au casque ; null si la voie est absente. */
+	private Source loudest(Voice voice, Vec3 ear) {
 		if (isHeadphone()) {
-			return Vec3.atCenterOf(turntable.getBlockPos());
+			return new Source(Vec3.atCenterOf(turntable.getBlockPos()), turntable.getHeadphoneGain(), turntable.getHeadphoneRange());
 		}
 
-		Vec3 best = null;
+		Source best = null;
 
-		for (TurntableBlockEntity.Speaker speaker : turntable.getSpeakers()) {
-			if (speaker.voice() == voice && (best == null || speaker.center().distanceToSqr(ear) < best.distanceToSqr(ear))) {
-				best = speaker.center();
+		for (WallSound wall : turntable.getWalls()) {
+			Vec3 nearest = null;
+
+			for (Vec3 center : centers(wall, voice)) {
+				if (nearest == null || center.distanceToSqr(ear) < nearest.distanceToSqr(ear)) {
+					nearest = center;
+				}
+			}
+
+			if (nearest == null) {
+				continue;
+			}
+
+			Source source = new Source(nearest, wall.gains()[voice.ordinal()], wall.ranges()[voice.ordinal()]);
+
+			if (best == null || source.heard(ear) > best.heard(ear)
+					|| source.heard(ear) == best.heard(ear) && nearest.distanceToSqr(ear) < best.position.distanceToSqr(ear)) {
+				best = source;
 			}
 		}
 
 		return best;
+	}
+
+	/** Centres des caissons d'une voie, relus chaque seconde : leur chunk peut arriver après la platine. */
+	private List<Vec3> centers(WallSound wall, Voice voice) {
+		if (centersOf != turntable.getWalls() || age - centersAge > 20) {
+			centersOf = turntable.getWalls();
+			centersAge = age;
+			centers.clear();
+
+			for (WallSound each : centersOf) {
+				centers.put(each, each.speakers().stream().map(list -> list.stream().map(this::center).toList()).toList());
+			}
+		}
+
+		return centers.get(wall).get(voice.ordinal());
+	}
+
+	private Vec3 center(BlockPos pos) {
+		BlockState state = turntable.getLevel().getBlockState(pos);
+		return state.getBlock() instanceof SpeakerBlock block ? block.volume(state, SpeakerBlock.offset(turntable.getLevel(), pos), pos).center()
+				: Vec3.atCenterOf(pos);
 	}
 
 	private void start(Minecraft client, ResourceLocation id) {
@@ -159,8 +207,8 @@ final class TurntableDeck {
 
 		for (Voice voice : Voice.ALL) {
 			int i = voice.ordinal();
-			Vec3 source = nearest(voice, ear);
-			positions[i] = source == null ? Vec3.atCenterOf(turntable.getBlockPos()) : source;
+			Source source = loudest(voice, ear);
+			positions[i] = source == null ? Vec3.atCenterOf(turntable.getBlockPos()) : source.position;
 			volumes[i] = 0;
 			sounds[i] = new TurntableSound(id, voice, positions[i]);
 			client.getSoundManager().play(sounds[i]);
@@ -176,15 +224,15 @@ final class TurntableDeck {
 
 		for (Voice voice : Voice.ALL) {
 			int i = voice.ordinal();
-			Vec3 source = nearest(voice, ear);
+			Source source = loudest(voice, ear);
 			float wanted = 0;
 
 			if (source != null) {
-				positions[i] = positions[i].lerp(source, 0.15);
+				positions[i] = positions[i].lerp(source.position, 0.15);
 
 				if (sync.aligned && !turntable.isMuted(voice)) {
-					wanted = gain(voice) * (isHeadphone() ? whisper(positions[i].distanceTo(ear), range(voice))
-							: falloff(positions[i].distanceTo(ear), range(voice)));
+					double distance = positions[i].distanceTo(ear);
+					wanted = source.gain * (isHeadphone() ? whisper(distance, source.range) : falloff(distance, source.range));
 				}
 			}
 
@@ -200,19 +248,6 @@ final class TurntableDeck {
 			sounds[i].place(positions[i]);
 			sounds[i].set(volumes[i], (float) (common * (1 - Mth.clamp(error * 0.5, -0.0003, 0.0003))));
 		}
-	}
-
-	private float gain(Voice voice) {
-		SoundConfig config = turntable.getConfig();
-
-		if (isHeadphone()) {
-			return turntable.getVolume() * config.volume_casque;
-		}
-
-		long count = turntable.getSpeakers().stream().filter(speaker -> speaker.voice() == voice).count();
-		// 0,6 avec un caisson, un dixième de plus à chaque doublement, plein volume à partir de 16.
-		double wall = Math.min(1, 0.6 + 0.1 * Math.log(Math.max(1, count)) / Math.log(2));
-		return (float) (turntable.getVolume() * config.volume(voice) * wall);
 	}
 
 	private static float falloff(double distance, float range) {
@@ -296,7 +331,7 @@ final class TurntableDeck {
 	}
 
 	String describe() {
-		return String.format(Locale.ROOT, "[%s lance=%b cale=%b vol=%.2f/%.2f/%.2f horloge=%.1fms basse=%.3fms kick=%.3fms hp=%d]", track, started, sync.aligned,
-				volumes[0], volumes[1], volumes[2], sync.clockError * 1000, sync.bassError * 1000, sync.kickError * 1000, turntable.getSpeakers().size());
+		return String.format(Locale.ROOT, "[%s lance=%b cale=%b vol=%.2f/%.2f/%.2f horloge=%.1fms basse=%.3fms kick=%.3fms murs=%d]", track, started, sync.aligned,
+				volumes[0], volumes[1], volumes[2], sync.clockError * 1000, sync.bassError * 1000, sync.kickError * 1000, turntable.getWalls().size());
 	}
 }

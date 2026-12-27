@@ -13,6 +13,9 @@ import fr.sbcr.music.Track;
 import fr.sbcr.music.TurntableBlockEntity;
 import fr.sbcr.music.TurntableMenu;
 import fr.sbcr.music.Voice;
+import fr.sbcr.wall.Decibels;
+import fr.sbcr.wall.Tier;
+import fr.sbcr.wall.WallSound;
 
 /** Interface de la platine. Elle montre l'état envoyé par le serveur et lui demande chaque changement. */
 public class TurntableScreen extends AbstractContainerScreen<TurntableMenu> {
@@ -26,7 +29,7 @@ public class TurntableScreen extends AbstractContainerScreen<TurntableMenu> {
 	public TurntableScreen(TurntableMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title);
 		imageWidth = 200;
-		imageHeight = 136;
+		imageHeight = 150;
 	}
 
 	@Override
@@ -124,13 +127,25 @@ public class TurntableScreen extends AbstractContainerScreen<TurntableMenu> {
 		}
 
 		for (Voice voice : Voice.ALL) {
-			long count = turntable.getSpeakers().stream().filter(speaker -> speaker.voice() == voice).count();
+			long count = turntable.getWalls().stream().mapToLong(wall -> wall.speakers(voice).size()).sum();
 			graphics.drawCenteredString(font, "x" + count, 40 + voice.ordinal() * 60, 106, count == 0 ? DIM : TEXT);
 		}
 
-		Component state = turntable.getSpeakers().isEmpty() ? Component.translatable("gui.subcraft.headphone")
-				: Component.translatable("gui.subcraft.speakers", turntable.getSpeakers().size());
-		graphics.drawString(font, state, (imageWidth - font.width(state)) / 2, 119, DIM, false);
+		if (turntable.getWalls().isEmpty()) {
+			centered(graphics, Component.translatable("gui.subcraft.headphone"), 122, DIM);
+			return;
+		}
+
+		double now = Decibels.add(turntable.getWalls().stream().mapToDouble(WallSound::level).toArray());
+		Tier tier = Tier.byOrdinal(turntable.getTier());
+		centered(graphics, turntable.isPlaying() && now != Decibels.SILENCE
+				? Component.translatable("gui.subcraft.level", Math.round(now), Math.round(turntable.getMaximum()))
+				: Component.translatable("gui.subcraft.maximum", Math.round(turntable.getMaximum())), 122, TEXT);
+		centered(graphics, Component.translatable("gui.subcraft.tier", tier.title(), Math.round(turntable.getBalance())), 134, DIM);
+	}
+
+	private void centered(GuiGraphics graphics, Component text, int y, int color) {
+		graphics.drawString(font, text, (imageWidth - font.width(text)) / 2, y, color, false);
 	}
 
 	/** Le menu du jeu garde le glissement de souris pour ses cases ; ici il sert au curseur de volume. */

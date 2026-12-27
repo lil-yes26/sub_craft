@@ -13,11 +13,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import fr.sbcr.block.SpeakerGeometry.Offset;
-import fr.sbcr.music.SpeakerNetwork;
+import fr.sbcr.wall.WallManager;
 
 /** Garde le décalage fin d'une enceinte ; les deux parties d'une grande enceinte ont le même. */
 public class SpeakerBlockEntity extends BlockEntity {
 	private volatile Offset offset = Offset.NONE;
+	private int reached;
 	private VoxelShape shape;
 	private BlockState shapeState;
 
@@ -36,7 +37,19 @@ public class SpeakerBlockEntity extends BlockEntity {
 
 		if (level != null) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
-			SpeakerNetwork.moved(level);
+			WallManager.moved(level, this);
+		}
+	}
+
+	/** Plus haut palier déjà fêté par le mur de cette enceinte, voir fr.sbcr.wall.Tier. */
+	public int getReached() {
+		return reached;
+	}
+
+	public void setReached(int reached) {
+		if (this.reached != reached) {
+			this.reached = reached;
+			setChanged();
 		}
 	}
 
@@ -62,12 +75,14 @@ public class SpeakerBlockEntity extends BlockEntity {
 		tag.putFloat("shift_y", offset.y());
 		tag.putFloat("shift_z", offset.z());
 		tag.putFloat("yaw", offset.yaw());
+		tag.putInt("reached", reached);
 	}
 
 	@Override
 	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.loadAdditional(tag, registries);
 		offset = new Offset(tag.getFloat("shift_x"), tag.getFloat("shift_y"), tag.getFloat("shift_z"), tag.getFloat("yaw"));
+		reached = tag.getInt("reached");
 		shapeState = null;
 
 		if (level != null && level.isClientSide) {

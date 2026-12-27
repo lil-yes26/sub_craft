@@ -1,6 +1,5 @@
 package fr.sbcr.music;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
@@ -25,14 +24,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
+
+import fr.sbcr.wall.Tier;
+import fr.sbcr.wall.WallManager;
+import fr.sbcr.wall.WallSound;
 
 /** État d'une platine. Le serveur décide de tout, le client ne fait que recevoir et jouer. */
 public class TurntableBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory<BlockPos> {
-	/** Caisson relié : sa voie et son centre. */
-	public record Speaker(Voice voice, Vec3 center) {
-	}
-
 	private ItemStack vinyl = ItemStack.EMPTY;
 	private boolean playing;
 	private float volume = 0.8F;
@@ -41,8 +39,13 @@ public class TurntableBlockEntity extends BlockEntity implements ExtendedScreenH
 	private double start;
 	/** Change à chaque lancement : le client sait ainsi s'il doit repartir ou continuer. */
 	private int session;
-	private List<Speaker> speakers = List.of();
-	private SoundConfig config = SoundConfig.get();
+	/** Reçus du serveur, vides de son côté : il interroge {@link WallManager}. */
+	private List<WallSound> walls = List.of();
+	private float maximum;
+	private float balance;
+	private int tier;
+	private float headphoneGain;
+	private float headphoneRange;
 
 	public TurntableBlockEntity(BlockPos pos, BlockState state) {
 		super(ModMusic.TURNTABLE_ENTITY, pos, state);
@@ -68,6 +71,11 @@ public class TurntableBlockEntity extends BlockEntity implements ExtendedScreenH
 		return (muted & voice.bit()) != 0;
 	}
 
+	/** Voies coupées, un bit par voie. */
+	public int getMuted() {
+		return muted;
+	}
+
 	public int getSession() {
 		return session;
 	}
@@ -81,13 +89,32 @@ public class TurntableBlockEntity extends BlockEntity implements ExtendedScreenH
 		return playing ? Math.max(0, MusicClock.now() - start) : 0;
 	}
 
-	public List<Speaker> getSpeakers() {
-		return speakers;
+	/** Murs alimentés, côté client. */
+	public List<WallSound> getWalls() {
+		return walls;
 	}
 
-	/** Réglages du serveur. */
-	public SoundConfig getConfig() {
-		return config;
+	/** Puissance maximale de tous les murs à un bloc, en dB, côté client. */
+	public float getMaximum() {
+		return maximum;
+	}
+
+	/** Équilibre de tous les caissons, de 0 à 100, côté client. */
+	public float getBalance() {
+		return balance;
+	}
+
+	/** Palier de tous les murs réunis, à pleine puissance, côté client ; voir fr.sbcr.wall.Tier. */
+	public int getTier() {
+		return tier;
+	}
+
+	public float getHeadphoneGain() {
+		return headphoneGain;
+	}
+
+	public float getHeadphoneRange() {
+		return headphoneRange;
 	}
 
 	// ---- actions, côté serveur ----
@@ -125,16 +152,13 @@ public class TurntableBlockEntity extends BlockEntity implements ExtendedScreenH
 		changed();
 	}
 
-	void setSpeakers(List<Speaker> speakers) {
-		if (!this.speakers.equals(speakers)) {
-			this.speakers = List.copyOf(speakers);
-			changed();
-		}
-	}
-
 	private void changed() {
 		setChanged();
+		sendUpdate();
+	}
 
+	/** Renvoie l'état aux joueurs, murs compris, à la fin du tick. */
+	public void sendUpdate() {
 		if (level != null) {
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 		}
@@ -178,16 +202,12 @@ public class TurntableBlockEntity extends BlockEntity implements ExtendedScreenH
 
 		if (tag.contains("session")) {
 			sync(tag.getInt("session"), tag.getDouble("elapsed"));
-			config = SoundConfig.load(tag.getCompound("config"));
-			List<Speaker> received = new ArrayList<>();
-
-			for (Tag entry : tag.getList("speakers", Tag.TAG_COMPOUND)) {
-				CompoundTag speaker = (CompoundTag) entry;
-				received.add(new Speaker(Voice.ALL[Mth.clamp(speaker.getByte("voice"), 0, 2)],
-						new Vec3(speaker.getDouble("x"), speaker.getDouble("y"), speaker.getDouble("z"))));
-			}
-
-			speakers = List.copyOf(received);
+			headphoneGain = tag.getFloat("headphone_gain");
+			headphoneRange = tag.getFloat("headphone_range");
+			maximum = tag.getFloat("maximum");
+			balance = tag.getFloat("balance");
+			tier = tag.getInt("tier");
+			walls = tag.getList("walls", Tag.TAG_COMPOUND).stream().map(wall -> WallSound.load((CompoundTag) wall)).toList();
 		} else {
 			// Lecture depuis le disque : le morceau reprend là où il en était.
 			start = MusicClock.now() - tag.getDouble("elapsed");
@@ -199,19 +219,15 @@ public class TurntableBlockEntity extends BlockEntity implements ExtendedScreenH
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
 		CompoundTag tag = saveCustomOnly(registries);
 		tag.putInt("session", session);
-		tag.put("config", config.save());
+		tag.putFloat("headphone_gain", volume * SoundConfig.get().volume_casque);
+		tag.putFloat("headphone_range", SoundConfig.get().portee_casque);
+		double maximum = WallManager.maximum(this);
+		tag.putFloat("maximum", (float) maximum);
+		tag.putInt("tier", Tier.of(maximum, SoundConfig.get().mur).ordinal());
+		tag.putFloat("balance", (float) WallManager.balance(this));
 		ListTag list = new ListTag();
-
-		for (Speaker speaker : speakers) {
-			CompoundTag entry = new CompoundTag();
-			entry.putByte("voice", (byte) speaker.voice().ordinal());
-			entry.putDouble("x", speaker.center().x);
-			entry.putDouble("y", speaker.center().y);
-			entry.putDouble("z", speaker.center().z);
-			list.add(entry);
-		}
-
-		tag.put("speakers", list);
+		WallManager.sounds(this).forEach(wall -> list.add(wall.save()));
+		tag.put("walls", list);
 		return tag;
 	}
 

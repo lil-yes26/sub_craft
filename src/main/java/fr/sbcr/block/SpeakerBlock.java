@@ -18,13 +18,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import fr.sbcr.block.SpeakerGeometry.Box;
 import fr.sbcr.block.SpeakerGeometry.Offset;
+import fr.sbcr.wall.SpeakerVolume;
 
 /**
  * Enceinte d'un bloc. FACING est la direction vers laquelle la façade projette le son, ROLL le nombre de quarts de
@@ -90,9 +90,14 @@ public class SpeakerBlock extends HorizontalDirectionalBlock implements EntityBl
 		return bounds.move(mainPos(state, BlockPos.ZERO));
 	}
 
-	/** Centre de l'enceinte dans le monde. */
-	public Vec3 center(BlockState state, Offset offset, BlockPos pos) {
-		return localBounds(state, offset).move(pos).getCenter();
+	/** Volume réel dans le monde, éventail compris ; pos est la case de cette partie. */
+	public SpeakerVolume volume(BlockState state, Offset offset, BlockPos pos) {
+		return SpeakerVolume.of(localBounds(state, offset).move(pos), offset.yaw());
+	}
+
+	/** Volume de l'enceinte, en blocs. */
+	public double size() {
+		return box.width() * box.height() * box.depth() / 4096;
 	}
 
 	/** Les deux parties ont la forme de l'enceinte entière : on la vise et on la heurte partout. */

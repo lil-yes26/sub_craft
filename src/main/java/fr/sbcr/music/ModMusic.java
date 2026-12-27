@@ -17,6 +17,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 import fr.sbcr.Subcraft;
+import fr.sbcr.wall.WallManager;
 
 /** Platine et tout ce qui fait sonner les caissons. */
 public final class ModMusic {
@@ -40,6 +41,6 @@ public final class ModMusic {
 		Tracks.init();
 		RandomVinylFunction.init();
 		SubcraftCommand.init();
-		SpeakerNetwork.init();
+		WallManager.init();
 	}
 }

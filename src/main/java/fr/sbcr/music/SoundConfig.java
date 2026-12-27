@@ -10,19 +10,19 @@ import com.google.gson.JsonParseException;
 
 import net.fabricmc.loader.api.FabricLoader;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 
 import fr.sbcr.Subcraft;
+import fr.sbcr.wall.WallConfig;
 
-/** Réglages du son, dans config/subcraft.json. Ceux du serveur sont envoyés aux joueurs avec chaque platine. */
+/** Réglages du son, dans config/subcraft.json. Ce sont ceux du serveur qui comptent. */
 public final class SoundConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static SoundConfig instance = new SoundConfig();
 
 	/** Distance maximale entre un caisson et sa platine, en blocs. */
 	public double rayon_liaison = 16;
-	/** Distances d'écoute, en blocs. */
+	/** Distances d'écoute d'une voie à 105 dB, en blocs ; elles suivent ensuite la puissance du mur. */
 	public float portee_basse = 64;
 	public float portee_kick = 48;
 	public float portee_tete = 32;
@@ -32,6 +32,9 @@ public final class SoundConfig {
 	public float volume_kick = 1;
 	public float volume_tete = 1;
 	public float volume_casque = 0.25F;
+
+	/** Détection et puissance des murs. */
+	public WallConfig mur = new WallConfig();
 
 	public static SoundConfig get() {
 		return instance;
@@ -63,6 +66,8 @@ public final class SoundConfig {
 		volume_kick = Mth.clamp(volume_kick, 0, 1);
 		volume_tete = Mth.clamp(volume_tete, 0, 1);
 		volume_casque = Mth.clamp(volume_casque, 0, 1);
+		mur = mur == null ? new WallConfig() : mur;
+		mur.clamp();
 	}
 
 	public float range(Voice voice) {
@@ -79,32 +84,5 @@ public final class SoundConfig {
 			case KICK -> volume_kick;
 			case HEAD -> volume_tete;
 		};
-	}
-
-	CompoundTag save() {
-		CompoundTag tag = new CompoundTag();
-		tag.putFloat("bass_range", portee_basse);
-		tag.putFloat("kick_range", portee_kick);
-		tag.putFloat("head_range", portee_tete);
-		tag.putFloat("headphone_range", portee_casque);
-		tag.putFloat("bass_volume", volume_basse);
-		tag.putFloat("kick_volume", volume_kick);
-		tag.putFloat("head_volume", volume_tete);
-		tag.putFloat("headphone_volume", volume_casque);
-		return tag;
-	}
-
-	static SoundConfig load(CompoundTag tag) {
-		SoundConfig config = new SoundConfig();
-		config.portee_basse = tag.getFloat("bass_range");
-		config.portee_kick = tag.getFloat("kick_range");
-		config.portee_tete = tag.getFloat("head_range");
-		config.portee_casque = tag.getFloat("headphone_range");
-		config.volume_basse = tag.getFloat("bass_volume");
-		config.volume_kick = tag.getFloat("kick_volume");
-		config.volume_tete = tag.getFloat("head_volume");
-		config.volume_casque = tag.getFloat("headphone_volume");
-		config.clamp();
-		return config;
 	}
 }

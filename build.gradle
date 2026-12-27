@@ -88,7 +88,23 @@ tasks.register("checkMusic", JavaExec) {
 	args projectDir.absolutePath, "check"
 }
 
-tasks.withType(JavaExec).matching { it.name in ["buildMusic", "checkMusic"] }.configureEach {
+tasks.register("checkWall", JavaExec) {
+	group = "subcraft"
+	description = "Vérifie les formules de dB et les groupes de caissons."
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = "fr.sbcr.wall.WallCheck"
+}
+
+tasks.named("test") {
+	// Nos contrôles sont de simples programmes : checkWall.
+	failOnNoDiscoveredTests = false
+}
+
+tasks.named("check") {
+	dependsOn "checkWall"
+}
+
+tasks.withType(JavaExec).matching { it.name in ["buildMusic", "checkMusic", "checkWall"] }.configureEach {
 	jvmArgs "-Xmx2G", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"
 }
 
