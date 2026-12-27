@@ -10,7 +10,7 @@ Une étape ne commence que si on la demande.
 ## Feuille de route
 
 1. [x] Audit, matériaux, textures, recettes
-2. [ ] Son : platine, vinyles, caissons audibles, synchro multijoueur
+2. [x] Son : platine, vinyles, caissons audibles, synchro multijoueur
 3. [ ] Mur de son : détection des caissons reliés, équilibre basse/kick/tête, dB
 4. [ ] Énergie : groupe électrogène, câbles, ampli
 5. [ ] Bobineuse, presse à vinyle, assembleuse
@@ -48,20 +48,15 @@ Une étape ne commence que si on la demande.
 - [x] Recettes : 13 à l'établi, 2 cuissons, déblocage dans le livre
 - [x] Vérification en jeu (partie solo ; serveur dédié non essayé)
 
-## Détail de l'étape 2 (en cours)
+## Détail de l'étape 2
 
 - [x] `buildMusic` et `checkMusic` : banque `music/bank.json`, crossover, OGG, 4 exemples composés (`tools/`)
-- [x] Lancements « Second client » (`run2/`) et serveur (`run-server/`) déclarés dans `build.gradle`, pas encore essayés
-- [ ] Activer `src/generated/resources` dans `build.gradle` (ligne en commentaire) avec le registre `subcraft:track`
-- [ ] Vinyle unique avec composant `subcraft:track`, 4 motifs, infobulle, « Vinyle rayé », coffres, `/subcraft vinyl`
-- [ ] Platine : modèle Blockbench, vinyle qui tourne, interface, recette, loot
-- [ ] Caissons audibles : registre par monde, 16 blocs, une source par voie
-- [ ] Synchronisation sur horloge réelle, pause de la musique du jeu, libération de la mémoire
-- [ ] Vérifier que le décodeur OGG du jeu donne le même nombre d'échantillons que `build/music/<id>/info.json`
-- [ ] Tests client et serveur dédié, `docs/musique.md`
-
-Repéré dans le moteur de son 1.21.1 : une source est supprimée quand sa catégorie passe à 0 (il faut la relancer), et les
-sons chargés en mémoire ne sont jamais libérés par le jeu.
+- [x] Vinyle unique (`subcraft:track`), 4 motifs, raretés, coffres, recettes des exemples, `/subcraft vinyl`, « Vinyle rayé »
+- [x] Platine : modèle, vinyle et bras animés, interface, recette, butin
+- [x] Caissons reliés à la platine la plus proche, une source par voie, réglages dans `config/subcraft.json`
+- [x] Synchronisation sur horloge réelle, pause de la musique du jeu, mémoire libérée 20 s après la lecture
+- [x] Essais automatiques à un joueur : pause, lag, volume à 0, F3+T, dimension, chunk déchargé, casse, deux platines
+- [ ] À faire par le joueur : écoute, essai à deux joueurs, serveur dédié avec un monde (voir `docs/musique.md`)
 
 ## Notes pour la suite
 

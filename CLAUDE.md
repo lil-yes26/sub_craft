@@ -39,6 +39,15 @@ Sources séparées : `src/main` (commun, serveur compris) et `src/client` (rendu
 | `item/ModItems` | matériaux et composants |
 | `world/ModWorldGen` | ajoute le minerai aux biomes, réglages dans `data/subcraft/worldgen` |
 | `world/ModLoot` | cristaux de résonance dans les coffres du jeu |
+| `music/ModMusic` | platine, menu, lancement de tout le paquet `music` |
+| `music/Track`, `Tracks`, `VinylItem` | registre de données `subcraft:track`, recherche d'un morceau, objet vinyle |
+| `music/TurntableBlock`, `TurntableBlockEntity`, `TurntableMenu` | platine ; tout l'état vient du serveur |
+| `music/SpeakerNetwork` | caissons et platines chargés, liaisons recalculées seulement après un changement |
+| `music/MusicClock`, `SyncPayload`, `SoundConfig` | horloge réelle, rappel du temps écoulé, réglages |
+| `music/RandomVinylFunction` | fonction de butin `subcraft:random_vinyl` (champ `place`) |
+| `client/TurntableAudio`, `TurntableDeck`, `TurntableSound` | sources OpenAL, calage des 3 voies, mémoire |
+| `client/TurntableRenderer`, `TurntableScreen`, `VinylClient` | vinyle et bras, interface, couleur des étiquettes |
+| `tools/` | `buildMusic` et ses exemples, hors du jar |
 | `client/SpeakerModel` | dessine le modèle depuis la partie principale, tourné et décalé |
 | `client/SpeakerPicking`, `SpeakerPreview`, `SpeakerControls` | visée hors de la case, fantôme, touches |
 | `client/mixin/BlockElementDeserializerMixin` | autorise n'importe quel angle dans les modèles JSON |
@@ -77,3 +86,7 @@ elle porte le modèle et c'est la seule qui donne l'objet.
 - Un caisson ne dépasse jamais de plus d'un bloc de ses cases, sinon le jeu ne verrait plus la collision.
 - L'angle en éventail est seulement visuel. Un caisson décalé se laisse traverser à de rares coins.
 - `ExampleMixin` et `ExampleClientMixin` viennent du modèle Fabric et ne font rien.
+- `src/generated/resources` est écrit par `buildMusic` et absent de git : ne rien y modifier à la main, le régénérer après un clone.
+- Le jeu supprime une source quand son volume de catégorie passe à 0 et ne libère jamais un son chargé en mémoire : `TurntableDeck` et `TurntableAudio` s'en occupent.
+- Les 3 voies ont des fréquences différentes (11025 et 44100 Hz) : toujours se placer en secondes, jamais en échantillons.
+- Axe du plateau et pivot du bras : mêmes valeurs dans `TurntableRenderer` et `turntable.bbmodel`. Le bras est un modèle à part.
