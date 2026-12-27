@@ -1,0 +1,24 @@
+{
+	"multipart": [
+		{"when": {"facing": "north"}, "apply": {"model": "subcraft:block/truck_battery"}},
+		{"when": {"facing": "east"}, "apply": {"model": "subcraft:block/truck_battery", "y": 90}},
+		{"when": {"facing": "south"}, "apply": {"model": "subcraft:block/truck_battery", "y": 180}},
+		{"when": {"facing": "west"}, "apply": {"model": "subcraft:block/truck_battery", "y": 270}},
+		{"when": {"facing": "north", "charge": "1"}, "apply": {"model": "subcraft:block/truck_battery_charge_1"}},
+		{"when": {"facing": "east", "charge": "1"}, "apply": {"model": "subcraft:block/truck_battery_charge_1", "y": 90}},
+		{"when": {"facing": "south", "charge": "1"}, "apply": {"model": "subcraft:block/truck_battery_charge_1", "y": 180}},
+		{"when": {"facing": "west", "charge": "1"}, "apply": {"model": "subcraft:block/truck_battery_charge_1", "y": 270}},
+		{"when": {"facing": "north", "charge": "2"}, "apply": {"model": "subcraft:block/truck_battery_charge_2"}},
+		{"when": {"facing": "east", "charge": "2"}, "apply": {"model": "subcraft:block/truck_battery_charge_2", "y": 90}},
+		{"when": {"facing": "south", "charge": "2"}, "apply": {"model": "subcraft:block/truck_battery_charge_2", "y": 180}},
+		{"when": {"facing": "west", "charge": "2"}, "apply": {"model": "subcraft:block/truck_battery_charge_2", "y": 270}},
+		{"when": {"facing": "north", "charge": "3"}, "apply": {"model": "subcraft:block/truck_battery_charge_3"}},
+		{"when": {"facing": "east", "charge": "3"}, "apply": {"model": "subcraft:block/truck_battery_charge_3", "y": 90}},
+		{"when": {"facing": "south", "charge": "3"}, "apply": {"model": "subcraft:block/truck_battery_charge_3", "y": 180}},
+		{"when": {"facing": "west", "charge": "3"}, "apply": {"model": "subcraft:block/truck_battery_charge_3", "y": 270}},
+		{"when": {"facing": "north", "charge": "4"}, "apply": {"model": "subcraft:block/truck_battery_charge_4"}},
+		{"when": {"facing": "east", "charge": "4"}, "apply": {"model": "subcraft:block/truck_battery_charge_4", "y": 90}},
+		{"when": {"facing": "south", "charge": "4"}, "apply": {"model": "subcraft:block/truck_battery_charge_4", "y": 180}},
+		{"when": {"facing": "west", "charge": "4"}, "apply": {"model": "subcraft:block/truck_battery_charge_4", "y": 270}}
+	]
+}

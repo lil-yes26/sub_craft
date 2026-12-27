@@ -1,0 +1,39 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_generator": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:generator"}
+				]
+			}
+		},
+		"has_amp_rack": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:amp_rack"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:power_cable"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_generator",
+			"has_amp_rack"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:power_cable"
+		]
+	}
+}

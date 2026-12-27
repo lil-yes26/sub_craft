@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"facing=north": {"model": "subcraft:block/amp_rack"},
+		"facing=east": {"model": "subcraft:block/amp_rack", "y": 90},
+		"facing=south": {"model": "subcraft:block/amp_rack", "y": 180},
+		"facing=west": {"model": "subcraft:block/amp_rack", "y": 270}
+	}
+}

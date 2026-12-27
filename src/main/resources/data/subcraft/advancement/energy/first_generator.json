@@ -1,0 +1,12 @@
+{
+	"parent": "subcraft:wall/first_wall",
+	"display": {
+		"icon": {"id": "subcraft:generator"},
+		"title": {"translate": "advancements.subcraft.first_generator.title"},
+		"description": {"translate": "advancements.subcraft.first_generator.description"},
+		"frame": "task"
+	},
+	"criteria": {
+		"wall": {"trigger": "minecraft:impossible"}
+	}
+}

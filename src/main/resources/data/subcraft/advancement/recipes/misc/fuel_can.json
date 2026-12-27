@@ -1,0 +1,30 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_coals": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "#minecraft:coals"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:fuel_can"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_coals"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:fuel_can"
+		]
+	}
+}

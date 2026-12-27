@@ -2,6 +2,10 @@
 	"replace": false,
 	"values": [
 		"subcraft:neodymium_ore",
-		"subcraft:deepslate_neodymium_ore"
+		"subcraft:deepslate_neodymium_ore",
+		"subcraft:generator",
+		"subcraft:creative_generator",
+		"subcraft:truck_battery",
+		"subcraft:amp_rack"
 	]
 }

@@ -1,0 +1,7 @@
+{
+	"parent": "subcraft:block/generator",
+	"textures": {
+		"1": "subcraft:block/creative_generator",
+		"particle": "subcraft:block/creative_generator"
+	}
+}

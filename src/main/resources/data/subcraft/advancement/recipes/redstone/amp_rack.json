@@ -1,0 +1,39 @@
+{
+	"parent": "minecraft:recipes/root",
+	"criteria": {
+		"has_copper_coil": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:copper_coil"}
+				]
+			}
+		},
+		"has_neodymium_magnet": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{"items": "subcraft:neodymium_magnet"}
+				]
+			}
+		},
+		"has_the_recipe": {
+			"trigger": "minecraft:recipe_unlocked",
+			"conditions": {
+				"recipe": "subcraft:amp_rack"
+			}
+		}
+	},
+	"requirements": [
+		[
+			"has_the_recipe",
+			"has_copper_coil",
+			"has_neodymium_magnet"
+		]
+	],
+	"rewards": {
+		"recipes": [
+			"subcraft:amp_rack"
+		]
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "redstone",
+	"pattern": [
+		"IBI",
+		"BMB",
+		"PRP"
+	],
+	"key": {
+		"I": {"tag": "c:ingots/iron"},
+		"B": {"item": "subcraft:copper_coil"},
+		"M": {"item": "subcraft:neodymium_magnet"},
+		"P": {"item": "subcraft:plywood_panel"},
+		"R": {"item": "minecraft:redstone"}
+	},
+	"result": {
+		"id": "subcraft:amp_rack",
+		"count": 1
+	}
+}

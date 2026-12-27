@@ -1,0 +1,12 @@
+{
+	"parent": "subcraft:energy/first_generator",
+	"display": {
+		"icon": {"id": "subcraft:amp_rack"},
+		"title": {"translate": "advancements.subcraft.first_trip.title"},
+		"description": {"translate": "advancements.subcraft.first_trip.description"},
+		"frame": "task"
+	},
+	"criteria": {
+		"wall": {"trigger": "minecraft:impossible"}
+	}
+}

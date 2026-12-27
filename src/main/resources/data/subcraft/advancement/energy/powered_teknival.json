@@ -1,0 +1,12 @@
+{
+	"parent": "subcraft:energy/first_generator",
+	"display": {
+		"icon": {"id": "subcraft:truck_battery"},
+		"title": {"translate": "advancements.subcraft.powered_teknival.title"},
+		"description": {"translate": "advancements.subcraft.powered_teknival.description"},
+		"frame": "challenge"
+	},
+	"criteria": {
+		"wall": {"trigger": "minecraft:impossible"}
+	}
+}

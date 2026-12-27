@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"facing=north": {"model": "subcraft:block/generator"},
+		"facing=east": {"model": "subcraft:block/generator", "y": 90},
+		"facing=south": {"model": "subcraft:block/generator", "y": 180},
+		"facing=west": {"model": "subcraft:block/generator", "y": 270}
+	}
+}

@@ -1,0 +1,22 @@
+{
+	"parent": "minecraft:block/block",
+	"texture_size": [128, 128],
+	"textures": {
+		"0": "subcraft:block/truck_battery",
+		"particle": "subcraft:block/truck_battery"
+	},
+	"elements": [
+		{
+			"name": "charge_1",
+			"from": [10.7, 6.1, 3.2],
+			"to": [11.9, 6.9, 3.3],
+			"faces": {
+				"north": {"uv": [6.125, 5.125, 6.375, 5.375], "texture": "#0"},
+				"east": {"uv": [6.375, 5.125, 6.5, 5.375], "texture": "#0"},
+				"west": {"uv": [6.5, 5.125, 6.625, 5.375], "texture": "#0"},
+				"up": {"uv": [10.75, 5.125, 11, 5.25], "texture": "#0"},
+				"down": {"uv": [11, 5.125, 11.25, 5.25], "texture": "#0"}
+			}
+		}
+	]
+}
